@@ -28,6 +28,13 @@ jobs:
           $env:CGO_ENABLED = '0'
           go build -trimpath -ldflags "-H=windowsgui -s -w" -o Faisceau.exe .
           Compress-Archive -Path Faisceau.exe, LISEZMOI.txt, LICENCES-POLICES.txt -DestinationPath Faisceau.zip
+      - name: Essai avec le vrai Edge déjà ouvert
+        run: |
+          Invoke-WebRequest https://github.com/Seb59181/Faisceau/releases/download/v3.3/Faisceau.exe -OutFile ancien.exe
+          Write-Host '--- version 3.3 (défaut connu)'
+          ./essai-edge.ps1 -Exe ./ancien.exe
+          Write-Host '--- version en cours'
+          ./essai-edge.ps1 -Exe ./Faisceau.exe -Attendu
       - name: Publication si le numéro de version est nouveau
         env:
           GH_TOKEN: ${{ github.token }}

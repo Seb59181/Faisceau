@@ -17,6 +17,7 @@ func init() {
 	}
 	if u := os.Getenv("FAISCEAU_MAJ"); u != "" {
 		releases = u
+		firstPage, idle = 3*time.Second, 3*time.Second
 		exe, _ := os.Executable()
 		fakeWindow = func() *window_ {
 			c := exec.Command(exe, "--dort")

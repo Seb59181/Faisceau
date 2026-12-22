@@ -23,3 +23,5 @@ func waitPID(pid int) {
 		time.Sleep(200 * time.Millisecond)
 	}
 }
+
+func alert(title, text string) { fmt.Println(title+" :", text) }

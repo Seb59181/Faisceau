@@ -354,6 +354,12 @@ func main() {
 		time.Sleep(100 * time.Millisecond)
 		ln, err = net.Listen("tcp", addr)
 	}
+	if err != nil && !running(url) { // un autre programme occupe le port : inutile d'ouvrir une fenêtre vide
+		if ln, err = relisten(addr); err != nil && !running(url) {
+			alert("Faisceau", "Faisceau ne peut pas démarrer : un autre programme utilise le port local 47815, ou Windows le réserve.\n\nRedémarre le PC et relance Faisceau. Si le message revient, envoie-en une capture.")
+			return
+		}
+	}
 	if err != nil { // déjà lancé : on transmet les fichiers ou on ouvre une fenêtre de plus
 		fs, ok := argFiles(), true
 		for _, f := range fs {
@@ -368,7 +374,7 @@ func main() {
 	if window == 0 {
 		cleanOld()
 		if up := checkUpdate(); up != nil {
-			srv := &http.Server{Handler: updateMux(addr, up)}
+			srv := &http.Server{Handler: alive.track(updateMux(addr, up))}
 			go srv.Serve(ln)
 			win = openWindow(url)
 			if win != nil && up.install() == nil {
@@ -393,10 +399,12 @@ func main() {
 			go h.watch(d)
 		}
 	}
-	go http.Serve(ln, localMux(addr))
+	alive.touch()
+	go http.Serve(ln, alive.track(localMux(addr)))
 	if window != 0 {
 		go func() { time.Sleep(20 * time.Second); cleanOld() }()
 		waitPID(window)
+		alive.waitIdle()
 		return
 	}
 	if win == nil {
@@ -406,6 +414,7 @@ func main() {
 		select {} // navigateur par défaut : le serveur reste actif
 	}
 	win.wait()
+	alive.waitIdle() // Edge peut rendre la main tout de suite alors que la fenêtre reste ouverte
 }
 
 func relisten(addr string) (ln net.Listener, err error) {

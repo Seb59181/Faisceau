@@ -1,5 +1,8 @@
 # Nouveautés
 
+## 3.3.1
+- Correction : la fenêtre pouvait s'ouvrir sur « 127.0.0.1 a refusé de se connecter » quand Edge était resté actif en arrière-plan.
+
 ## 3.3
 - Faisceau.exe se met à jour tout seul au lancement.
 - Si une nouvelle version ne démarre pas, la précédente est remise en place automatiquement.

@@ -158,6 +158,36 @@ func TestMiseAJour(t *testing.T) {
 	}
 }
 
+// Edge rend parfois la main tout de suite : le programme doit rester en service tant que la page lui parle.
+func TestFenetreRendueTropTot(t *testing.T) {
+	dir := t.TempDir()
+	app := filepath.Join(dir, "Faisceau")
+	if runtime.GOOS == "windows" {
+		app += ".exe"
+	}
+	build(t, dir, app, "3.3")
+	p := exec.Command(app)
+	p.Env = append(os.Environ(), "FAISCEAU_MAJ=http://127.0.0.1:1", "FAISCEAU_DORT=1ms", "HOME="+dir, "USERPROFILE="+dir, "LOCALAPPDATA="+dir, "XDG_CACHE_HOME="+dir)
+	if err := p.Start(); err != nil {
+		t.Fatal(err)
+	}
+	gone := make(chan struct{})
+	go func() { p.Wait(); close(gone) }()
+	time.Sleep(1500 * time.Millisecond)
+	for i := 0; i < 16; i++ {
+		if c, _ := ask("version"); c != 200 {
+			t.Fatalf("serveur arrêté après %d échanges alors que la page est ouverte", i)
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+	select {
+	case <-gone:
+	case <-time.After(10 * time.Second):
+		p.Process.Kill()
+		t.Fatal("le programme ne s'arrête pas une fois la page fermée")
+	}
+}
+
 func TestVersions(t *testing.T) {
 	for _, c := range []struct {
 		a, b string

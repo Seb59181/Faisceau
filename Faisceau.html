@@ -52,7 +52,7 @@ label{display:block}
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite" aria-label="Chargement de Faisceau"><div class="sp-in"><svg width="96" height="96" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="17" width="22" height="6" rx="1.5" fill="var(--wood)" stroke="var(--woodl)"/><path d="M13 2v13" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="17" r="2.6" fill="var(--acc)"/></svg>
-<div class="sp-t">Faisceau</div><div class="sp-v">Version 3.3</div><div class="sp-b"><i></i></div><div class="sp-s">Chargement… <span>cliquer pour passer</span></div></div></div>
+<div class="sp-t">Faisceau</div><div class="sp-v">Version 3.3.1</div><div class="sp-b"><i></i></div><div class="sp-s">Chargement… <span>cliquer pour passer</span></div></div></div>
 <script>(function(){var d=document.getElementById('splash'),t=setTimeout(go,5000);function go(){clearTimeout(t);if(!d)return;d.classList.add('out');var x=d;d=null;window.SPLASH_DONE=1;setTimeout(function(){x.remove()},400)}d.addEventListener('click',go);addEventListener('keydown',function k(e){if(d&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){go()}},true)})()</script>
 <style>
 .app{display:grid;grid-template-rows:52px minmax(0,1fr) 46px;height:100dvh}
@@ -2909,7 +2909,7 @@ function importFai(d,fname){if(!d||d.format!=='faisceau-sauvegarde')throw new Er
 }
 
 /* ================= v3 : version, stockage, matériaux par calque, contrôle, imbrication, stock ================= */
-const APP_VERSION='3.3';
+const APP_VERSION='3.3.1';
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('faisceau',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}};
@@ -3215,7 +3215,7 @@ const api=(p,b)=>fetch('/api/'+p,{method:'POST',headers:{'X-Faisceau':'1','Conte
 function jobRem(j){const el=(Date.now()-j.t0-(j.holdT||0)-(j.holdAt?Date.now()-j.holdAt:0))/1000,f=j.acked/j.total;return Math.max(0,f>.03?el/f-el:(j.est||0)*(1-f))}
 function phoneState(){const j=SER.job;return{job:!!j,name:j?j.name:(LASTJOB?LASTJOB.name:''),pct:j?Math.floor(j.acked/j.total*100):0,rem:j?fmtT(jobRem(j)):'',state:SER.port?(/^Hold/.test(SER.state)?'pause':j?'run':'ready'):'off',msg:j&&/^Hold/.test(SER.state)?(j.pauses[j.pi-1]||'pause demandée'):!j&&LASTJOB?(LASTJOB.at>=LASTJOB.n?'Dernier travail terminé':'Dernier travail interrompu'):''}}
 function phonePush(force){if(!EXE.on||!EXE.phone.on)return;const n=Date.now();if(!force&&n-EXE.last<900)return;EXE.last=n;api('status',phoneState()).catch(()=>{})}
-async function phoneLoop(){if(EXE.loop)return;EXE.loop=true;let bad=0;while(EXE.on&&bad<20){try{const r=await api('next');bad=0;if(r.cmd==='file'){await receiveFile(r);continue}if(r.cmd==='pause'&&SER.job&&!/^Hold/.test(SER.state)){SER.userPause=true;rt('!');log('Pause demandée depuis le téléphone');toast('Pause demandée depuis le téléphone')}if(r.cmd==='stop'&&SER.job){log('Arrêt demandé depuis le téléphone','err');stopJob();toast('Arrêt demandé depuis le téléphone')}if(r.cmd)phonePush(true)}catch(e){bad++;await new Promise(q=>setTimeout(q,1500))}}EXE.loop=false}
+async function phoneLoop(){if(EXE.loop)return;EXE.loop=true;let bad=0;while(EXE.on){try{const r=await api('next');bad=0;if(r.cmd==='file'){await receiveFile(r);continue}if(r.cmd==='pause'&&SER.job&&!/^Hold/.test(SER.state)){SER.userPause=true;rt('!');log('Pause demandée depuis le téléphone');toast('Pause demandée depuis le téléphone')}if(r.cmd==='stop'&&SER.job){log('Arrêt demandé depuis le téléphone','err');stopJob();toast('Arrêt demandé depuis le téléphone')}if(r.cmd)phonePush(true)}catch(e){bad++;await new Promise(q=>setTimeout(q,Math.min(15000,1500*bad)))}}EXE.loop=false}
 async function phoneSet(on){const P=EXE.phone;if(on&&!P.k){const a=crypto.getRandomValues(new Uint8Array(12));P.k=[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,20)}const r=await api('lan',{on,k:P.k});P.on=on&&!!r.url;EXE.lan=r.url||null;lsSet('faisceau.phone',P);if(P.on){phoneLoop();phonePush(true)}return r}
 if(/^127\.0\.0\.1$/.test(location.hostname)&&location.protocol==='http:')api('ping').then(r=>{EXE.on=r.app==='faisceau';if(EXE.on&&EXE.phone.on)phoneSet(true).catch(()=>{});if(EXE.on){setInterval(()=>phonePush(),1000);phoneLoop();const v0=lsGet('faisceau.ver','');if(v0&&verCmp(APP_VERSION,v0)>0)setTimeout(()=>toast('Faisceau est passé en version '+APP_VERSION),6000);lsSet('faisceau.ver',APP_VERSION)}}).catch(()=>{});
 function phoneDialog(){if(!EXE.on){modal('Suivi sur téléphone','<p style="margin:0">Cette fonction demande la version <b>Faisceau.exe</b> : c\'est elle qui ouvre une petite page sur ton réseau local. Dans le navigateur, utilise plutôt Home Assistant pour recevoir la progression.</p>',[{t:'Home Assistant…',fn:()=>{setTimeout(()=>act('ha'),30)}},{t:'Compris',pri:1}]);return}
