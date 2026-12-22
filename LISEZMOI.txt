@@ -1,0 +1,14 @@
+Faisceau - gravure et decoupe laser (Windows 11, 64 bits)
+
+1. Extraire ce ZIP (clic droit > Extraire tout).
+2. Mettre Faisceau.exe dans un dossier a vous (Documents, par exemple) et double-cliquer dessus.
+   Si Windows affiche "Windows a protege votre PC" : Informations complementaires > Executer quand meme.
+3. Brancher le laser en USB, puis onglet Laser > Connecter.
+
+Vos projets et reglages sont gardes dans %LOCALAPPDATA%\Faisceau : ils ne sont pas perdus en changeant de version.
+Suivi sur telephone (facultatif) : Outils laser > Suivi sur telephone. Accepter la demande du pare-feu pour les reseaux prives.
+
+Lien avec Xylform CAD : exporter en DXF ou STL dans le dossier Faisceau\Reception de votre dossier utilisateur.
+Outils laser > Lien avec Xylform CAD affiche ce dossier.
+
+Mises a jour : automatiques au lancement (reglable dans Outils laser > A propos et mises a jour).

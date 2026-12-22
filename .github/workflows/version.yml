@@ -1,0 +1,45 @@
+name: Version Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: version
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+      - name: Essais (dont la mise à jour réelle du programme)
+        run: |
+          go vet .
+          go test -tags essai -count=1 -v .
+      - name: Fabrication
+        run: |
+          $env:CGO_ENABLED = '0'
+          go build -trimpath -ldflags "-H=windowsgui -s -w" -o Faisceau.exe .
+          Compress-Archive -Path Faisceau.exe, LISEZMOI.txt, LICENCES-POLICES.txt -DestinationPath Faisceau.zip
+      - name: Publication si le numéro de version est nouveau
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $m = Select-String -Path Faisceau.html -Pattern "const APP_VERSION='(\d+\.\d+(\.\d+)?)'"
+          $v = $m.Matches[0].Groups[1].Value
+          $old = gh release list --limit 200 --json tagName --jq '.[].tagName'
+          if ($old -contains "v$v") { Write-Host "v$v existe déjà : rien à publier."; exit 0 }
+          $txt = Get-Content NOUVEAUTES.md -Raw -Encoding utf8
+          $n = [regex]::Match($txt, "(?ms)^## $([regex]::Escape($v))\s*\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
+          if (-not $n) { throw "NOUVEAUTES.md ne décrit pas la version $v" }
+          $n | Set-Content notes.md -Encoding utf8
+          @{ version = $v; sha256 = (Get-FileHash Faisceau.exe -Algorithm SHA256).Hash.ToLower(); size = (Get-Item Faisceau.exe).Length; notes = $n } | ConvertTo-Json | Set-Content latest.json -Encoding utf8NoBOM
+          gh release create "v$v" Faisceau.exe Faisceau.zip latest.json --target $env:GITHUB_SHA --title "Faisceau $v" --notes-file notes.md --latest
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

@@ -1,0 +1,11 @@
+# Nouveautés
+
+## 3.3
+- Faisceau.exe se met à jour tout seul au lancement.
+- Si une nouvelle version ne démarre pas, la précédente est remise en place automatiquement.
+- Réglage dans Outils laser › À propos et mises à jour.
+
+## 3.2
+- Réglage photo automatique, placement et surveillance par caméra, alertes sonores.
+- Marqueterie, pochoirs, tampons, objets 3D en tranches ou en croisillons.
+- Dossier de réception DXF / STL, notice de montage, aperçu réaliste.
