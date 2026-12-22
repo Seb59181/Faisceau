@@ -192,6 +192,14 @@ func localMux(host string) http.Handler {
 	})
 	m.HandleFunc("POST /api/ping", api(1<<16, func([]byte, *http.Request) any { return map[string]string{"app": "faisceau"} }))
 	m.HandleFunc("POST /api/version", api(1<<16, func([]byte, *http.Request) any { return map[string]string{"v": version()} }))
+	m.HandleFunc("POST /api/update", api(1<<16, func([]byte, *http.Request) any { return updateNow(host) }))
+	m.HandleFunc("POST /api/updstate", api(1<<16, func([]byte, *http.Request) any {
+		s := map[string]any{"version": version(), "etat": "", "pct": 0, "note": readConfig().Note}
+		if u := live.Load(); u != nil {
+			s["etat"], s["pct"] = u.state.Load(), u.got.Load()*100/u.Size
+		}
+		return s
+	}))
 	m.HandleFunc("POST /api/config", api(1<<16, func(b []byte, _ *http.Request) any {
 		var q struct {
 			Set  bool `json:"set"`
@@ -400,7 +408,9 @@ func main() {
 		}
 	}
 	alive.touch()
-	go http.Serve(ln, alive.track(localMux(addr)))
+	windowPID = window
+	serve(ln, addr)
+	go registerVersion()
 	if window != 0 {
 		go func() { time.Sleep(20 * time.Second); cleanOld() }()
 		waitPID(window)
@@ -409,6 +419,9 @@ func main() {
 	}
 	if win == nil {
 		win = openWindow(url)
+	}
+	if win != nil {
+		windowPID = win.pid
 	}
 	if win == nil {
 		select {} // navigateur par défaut : le serveur reste actif

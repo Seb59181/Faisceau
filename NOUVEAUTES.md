@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 3.4
+- Programme d'installation : menu Démarrer, icône du Bureau, désinstallation depuis Windows.
+- Nouvelles versions installables sans fermer Faisceau : Outils laser › À propos et mises à jour.
+- Icône de Faisceau, ouverture des sauvegardes .fai par double-clic.
+
 ## 3.3.1
 - Correction : la fenêtre pouvait s'ouvrir sur « 127.0.0.1 a refusé de se connecter » quand Edge était resté actif en arrière-plan.
 

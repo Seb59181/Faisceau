@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -132,27 +133,33 @@ func get(url string, timeout time.Duration) (*http.Response, error) {
 
 // checkUpdate renvoie la version à installer, ou nil. Ne bloque jamais plus de quelques secondes.
 func checkUpdate() *update {
-	c := readConfig()
-	if c.NoUpdate {
+	if readConfig().NoUpdate {
 		return nil
 	}
+	u, _ := findUpdate()
+	return u
+}
+
+// findUpdate cherche une version plus récente. L'erreur n'est renvoyée que si la recherche n'a pas pu se faire.
+func findUpdate() (*update, error) {
+	c := readConfig()
 	res, err := get(releases+"/latest/download/latest.json", 4*time.Second)
 	if err != nil {
-		return nil // hors ligne ou aucune version publiée : on démarre normalement
+		return nil, err // hors ligne ou aucune version publiée : on démarre normalement
 	}
 	defer res.Body.Close()
 	u := &update{}
 	if json.NewDecoder(io.LimitReader(res.Body, 1<<16)).Decode(u) != nil || !verRe.MatchString(u.Version) || !shaRe.MatchString(u.Sha) || u.Size <= 0 || u.Size > maxExe {
-		return nil
+		return nil, errors.New("description de version illisible")
 	}
 	if !newer(u.Version, version()) {
 		if c.Note != "" {
 			note("")
 		}
-		return nil
+		return nil, nil
 	}
 	u.state.Store("téléchargement")
-	return u
+	return u, nil
 }
 
 /* ----- installation ----- */
@@ -310,4 +317,49 @@ func updateMux(host string, u *update) http.Handler {
 		}
 		m.ServeHTTP(w, r)
 	})
+}
+
+/* ----- mise à jour demandée depuis la page ----- */
+
+var (
+	live      atomic.Pointer[update]
+	server    *http.Server
+	windowPID int
+)
+
+func serve(ln net.Listener, addr string) {
+	server = &http.Server{Handler: alive.track(localMux(addr))}
+	go server.Serve(ln)
+}
+
+func updateNow(addr string) any {
+	if u := live.Load(); u != nil && u.state.Load() != "échec" {
+		return map[string]string{"v": u.Version} // déjà en cours
+	}
+	u, err := findUpdate()
+	if err != nil {
+		return map[string]string{"err": "Pas de connexion à GitHub : réessaie plus tard."}
+	}
+	if u == nil {
+		return map[string]string{}
+	}
+	live.Store(u)
+	go func() {
+		if u.install() != nil {
+			return
+		}
+		time.Sleep(600 * time.Millisecond) // laisse la page lire « redémarrage »
+		server.Close()
+		if restart(windowPID) == nil {
+			os.Exit(0)
+		}
+		rollback()
+		u.state.Store("échec")
+		if ln, err := relisten(addr); err == nil {
+			serve(ln, addr)
+		} else {
+			os.Exit(1)
+		}
+	}()
+	return map[string]string{"v": u.Version}
 }

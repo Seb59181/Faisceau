@@ -25,3 +25,5 @@ func waitPID(pid int) {
 }
 
 func alert(title, text string) { fmt.Println(title+" :", text) }
+
+func registerVersion() {}

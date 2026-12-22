@@ -25,7 +25,7 @@ func build(t *testing.T, dir, out, ver string) []byte {
 	os.MkdirAll(src, 0o755)
 	es, _ := os.ReadDir(".")
 	for _, e := range es {
-		if e.IsDir() || strings.HasSuffix(e.Name(), "_test.go") || strings.HasSuffix(e.Name(), ".exe") || strings.HasSuffix(e.Name(), ".zip") {
+		if e.IsDir() || strings.HasSuffix(e.Name(), "_test.go") || strings.HasSuffix(e.Name(), ".exe") || strings.HasSuffix(e.Name(), ".zip") || strings.HasSuffix(e.Name(), ".syso") {
 			continue
 		}
 		b, _ := os.ReadFile(e.Name())
@@ -185,6 +185,66 @@ func TestFenetreRendueTropTot(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		p.Process.Kill()
 		t.Fatal("le programme ne s'arrête pas une fois la page fermée")
+	}
+}
+
+// Mise à jour demandée depuis « À propos », Faisceau étant ouvert.
+func TestMiseAJourDepuisLaPage(t *testing.T) {
+	dir := t.TempDir()
+	app := filepath.Join(dir, "Faisceau")
+	if runtime.GOOS == "windows" {
+		app += ".exe"
+	}
+	v2 := build(t, dir, app+".v2", "3.4")
+	build(t, dir, app, "3.3")
+	ready := false
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "latest.json") {
+			v := "3.3"
+			if ready {
+				v = "3.4"
+			}
+			json.NewEncoder(w).Encode(map[string]any{"version": v, "sha256": fmt.Sprintf("%x", sha256.Sum256(v2)), "size": len(v2)})
+			return
+		}
+		w.Write(v2)
+	}))
+	defer s.Close()
+	p := exec.Command(app)
+	p.Env = append(os.Environ(), "FAISCEAU_MAJ="+s.URL, "FAISCEAU_DORT=12s", "HOME="+dir, "USERPROFILE="+dir, "LOCALAPPDATA="+dir, "XDG_CACHE_HOME="+dir)
+	if err := p.Start(); err != nil {
+		t.Fatal(err)
+	}
+	go p.Wait()
+	wait := func(v string) bool {
+		for end := time.Now().Add(9 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Millisecond) {
+			if _, m := ask("version"); m["v"] == v {
+				return true
+			}
+		}
+		return false
+	}
+	if !wait("3.3") {
+		t.Fatal("la 3.3 n'est pas en service")
+	}
+	if _, m := ask("update"); m == nil || m["v"] != nil {
+		t.Fatalf("aucune mise à jour attendue : %v", m)
+	}
+	ready = true
+	if _, m := ask("update"); m["v"] != "3.4" {
+		t.Fatalf("3.4 attendue : %v", m)
+	}
+	if !wait("3.4") {
+		t.Fatal("la 3.4 n'a pas pris le relais")
+	}
+	for end := time.Now().Add(30 * time.Second); ; time.Sleep(300 * time.Millisecond) {
+		if l, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port)); err == nil {
+			l.Close()
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("le programme ne s'arrête pas")
+		}
 	}
 }
 

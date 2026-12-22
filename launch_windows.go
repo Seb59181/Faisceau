@@ -54,3 +54,20 @@ func waitPID(pid int) {
 		p.Wait()
 	}
 }
+
+// registerVersion tient à jour le numéro affiché dans « Applications installées » après une mise à jour automatique.
+func registerVersion() {
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	if _, err := os.Stat(filepath.Join(filepath.Dir(exe), "unins000.exe")); err != nil {
+		return // version portable
+	}
+	const key = `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1E4B52-6D0E-4C39-9B0A-FA15CEA0C24D}_is1`
+	for _, v := range [][2]string{{"DisplayVersion", version()}, {"DisplayName", "Faisceau"}} {
+		c := exec.Command("reg.exe", "add", key, "/v", v[0], "/t", "REG_SZ", "/d", v[1], "/f")
+		c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+		c.Run()
+	}
+}

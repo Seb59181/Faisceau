@@ -2,7 +2,9 @@
 
 Gravure et découpe laser en français, pour machines GRBL (réglages de départ pour une diode de 24 W).
 
-**[Télécharger la dernière version](https://github.com/Seb59181/Faisceau/releases/latest/download/Faisceau.zip)** (Windows 10 ou 11, 64 bits). Extraire le ZIP, puis lancer `Faisceau.exe`. Le programme n'est pas signé : si Windows affiche « Windows a protégé votre PC », cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
+**[Télécharger le programme d'installation](https://github.com/Seb59181/Faisceau/releases/latest/download/Faisceau-Installation.exe)** (Windows 10 ou 11, 64 bits). Il s'installe pour le compte Windows en cours, sans droits d'administrateur, et se retire depuis « Applications installées ». Le programme n'est pas signé : si Windows affiche « Windows a protégé votre PC », cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
+
+Une [version sans installation](https://github.com/Seb59181/Faisceau/releases/latest/download/Faisceau.zip) existe aussi.
 
 Microsoft Edge ou Google Chrome est nécessaire. `Faisceau.html` peut aussi s'ouvrir directement dans l'un des deux.
 
