@@ -56,7 +56,11 @@ jobs:
       - name: Essai avec le vrai Edge déjà ouvert
         run: ./installation/essai-edge.ps1 -Exe ./Faisceau.exe -Attendu
       - name: Essai de la fenêtre Faisceau
-        run: ./installation/essai-fenetre.ps1 -Exe ./Faisceau.exe
+        run: |
+          $env:CGO_ENABLED = '0'
+          go build -tags essai -trimpath -ldflags "-H=windowsgui -s -w" -o Faisceau-essai.exe .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./installation/essai-fenetre.ps1 -Exe ./Faisceau.exe -ExeEssai ./Faisceau-essai.exe
       - uses: actions/upload-artifact@v4
         if: always()
         with:

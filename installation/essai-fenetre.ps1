@@ -1,5 +1,5 @@
 # Essai de la fenêtre Faisceau (WebView2) : ouverture, transfert des projets, fermeture, avertissement pendant un travail.
-param([string]$Exe)
+param([string]$Exe, [string]$ExeEssai)  # la version publiée, puis la même avec le port de débogage
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern IntPtr FindWindow(string c,string t);[DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);[DllImport("user32.dll")]public static extern int GetDlgCtrlID(IntPtr h);}'
@@ -8,7 +8,17 @@ $d = Join-Path $env:LOCALAPPDATA 'Faisceau'; New-Item $d -ItemType Directory -Fo
 $cfg = "$d\lanceur.json"; $avant = if (Test-Path $cfg) { Get-Content $cfg -Raw } else { $null }
 '{"native":true,"noUpdate":true}' | Set-Content $cfg -Encoding utf8NoBOM
 '{"ls":{"faisceau.essai":"ok","faisceau.tour":"1"},"db":{"bedref":"photo"}}' | Set-Content "$d\transfert.json" -Encoding utf8NoBOM
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
+$p = Start-Process $Exe -PassThru
+Start-Sleep 12
+$r = Invoke-RestMethod 'http://127.0.0.1:47815/api/info' -Method Post -Headers @{ 'X-Faisceau' = '1' } -Body '{}' -TimeoutSec 5
+if (-not $r.fenetreFaisceau -or (Test-Path "$d\transfert.json")) { throw 'La version publiée n''ouvre pas la fenêtre Faisceau.' }
+$l = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Where-Object { $_.CommandLine -like '*disable-background-timer-throttling*' })
+if (-not $l.Count) { throw 'Les options du moteur ne sont pas prises en compte.' }
+$p.CloseMainWindow() | Out-Null; if (-not $p.WaitForExit(15000)) { $p.Kill(); throw 'La version publiée ne se ferme pas.' }
+Write-Host "Version publiée : fenêtre Faisceau ouverte (WebView2 $($r.webview2)), options actives, fermeture OK"
+Start-Sleep 3
+'{"ls":{"faisceau.essai":"ok","faisceau.tour":"1"},"db":{"bedref":"photo"}}' | Set-Content "$d\transfert.json" -Encoding utf8NoBOM
+$env:FAISCEAU_ARGS = '--remote-debugging-port=9333'; $Exe = $ExeEssai
 $p = Start-Process $Exe -PassThru
 node installation/essai-fenetre.mjs; if ($LASTEXITCODE) {
   Get-Content $cfg; Photo 'fenetre-ecran.png'; $p.Refresh(); Write-Host "Arrêté : $($p.HasExited), titre : $($p.MainWindowTitle), fenêtre : $($p.MainWindowHandle)"
@@ -41,6 +51,6 @@ Start-Sleep 2
 $box = [U]::FindWindow('#32770', 'Faisceau'); [U]::PostMessage($box, 0x111, [IntPtr]6, [IntPtr]::Zero) | Out-Null # Oui
 if (-not $p.WaitForExit(15000)) { $p.Kill(); throw '« Oui » ne ferme pas Faisceau.' }
 Write-Host 'Avertissement pendant un travail : OK'
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = ''
+$env:FAISCEAU_ARGS = ''
 if ($avant) { $avant | Set-Content $cfg -Encoding utf8NoBOM } else { Remove-Item $cfg }
 exit 0

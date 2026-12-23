@@ -74,6 +74,9 @@ type WebViewOptions struct {
 	// browser instance.
 	DataPath string
 
+	// BrowserArgs : arguments du moteur (ajout de Faisceau)
+	BrowserArgs string
+
 	// AutoFocus will try to keep the WebView2 widget focused when the window
 	// is focused.
 	AutoFocus bool
@@ -102,6 +105,7 @@ func NewWithOptions(options WebViewOptions) WebView {
 	chromium := edge.NewChromium()
 	chromium.MessageCallback = w.msgcb
 	chromium.DataPath = options.DataPath
+	chromium.BrowserArgs = options.BrowserArgs
 	chromium.SetGlobalPermission(edge.CoreWebView2PermissionStateAllow) // Faisceau : la seule page chargée est la nôtre (caméra, notifications)
 
 	w.browser = chromium

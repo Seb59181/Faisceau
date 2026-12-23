@@ -12,7 +12,10 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-var usingNative bool
+var (
+	usingNative bool
+	moreArgs    string // rempli seulement par les essais
+)
 
 func nativeVersion() string {
 	v, _ := webviewloader.GetInstalledVersion()
@@ -37,11 +40,10 @@ func openNative(url string) *window_ {
 	if nativeVersion() == "" {
 		return nil
 	}
-	const arg = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"
-	os.Setenv(arg, os.Getenv(arg)+" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required")
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		AutoFocus:     true,
 		DataPath:      filepath.Join(os.Getenv("LOCALAPPDATA"), "Faisceau", "application"),
+		BrowserArgs:   "--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required" + moreArgs,
 		WindowOptions: webview2.WindowOptions{Title: "Faisceau", Width: 1440, Height: 900, Center: true},
 	})
 	if w == nil {

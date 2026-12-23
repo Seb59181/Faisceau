@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/jchv/go-webview2/internal/w32"
+	"github.com/jchv/go-webview2/webviewloader"
 	"golang.org/x/sys/windows"
 )
 
@@ -32,6 +33,8 @@ type Chromium struct {
 
 	// Settings
 	DataPath string
+	// BrowserArgs : arguments du moteur (ajout de Faisceau)
+	BrowserArgs string
 
 	// permissions
 	permissions      map[CoreWebView2PermissionKind]CoreWebView2PermissionState
@@ -84,7 +87,7 @@ func (e *Chromium) Embed(hwnd uintptr) bool {
 		dataPath = filepath.Join(os.Getenv("AppData"), currentExeName)
 	}
 
-	res, err := createCoreWebView2EnvironmentWithOptions(nil, windows.StringToUTF16Ptr(dataPath), 0, e.envCompleted)
+	res, err := createCoreWebView2EnvironmentWithOptions(nil, windows.StringToUTF16Ptr(dataPath), webviewloader.EnvironmentOptions(e.BrowserArgs), e.envCompleted)
 	if err != nil {
 		log.Printf("Error calling Webview2Loader: %v", err)
 		return false
