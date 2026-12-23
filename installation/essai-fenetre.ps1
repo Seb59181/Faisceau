@@ -10,7 +10,13 @@ $cfg = "$d\lanceur.json"; $avant = if (Test-Path $cfg) { Get-Content $cfg -Raw }
 '{"ls":{"faisceau.essai":"ok","faisceau.tour":"1"},"db":{"bedref":"photo"}}' | Set-Content "$d\transfert.json" -Encoding utf8NoBOM
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
 $p = Start-Process $Exe -PassThru
-node installation/essai-fenetre.mjs; if ($LASTEXITCODE) { Get-Content $cfg; Photo 'fenetre-ecran.png'; $p | Stop-Process -Force; throw 'Fenêtre Faisceau : échec' }
+node installation/essai-fenetre.mjs; if ($LASTEXITCODE) {
+  Get-Content $cfg; Photo 'fenetre-ecran.png'; $p.Refresh(); Write-Host "Arrêté : $($p.HasExited), titre : $($p.MainWindowTitle), fenêtre : $($p.MainWindowHandle)"
+  try { Invoke-RestMethod 'http://127.0.0.1:47815/api/info' -Method Post -Headers @{ 'X-Faisceau' = '1' } -Body '{}' -TimeoutSec 5 | ConvertTo-Json } catch { "info : $_" }
+  Write-Host "Transfert en attente : $(Test-Path "$d\transfert.json")"; Get-ChildItem $d | ForEach-Object { $_.Name }
+  Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ForEach-Object { $_.CommandLine.Substring(0, [Math]::Min(900, $_.CommandLine.Length)) }
+  Get-NetTCPConnection -State Listen -LocalPort 9333 -ErrorAction SilentlyContinue | Out-String
+  $p | Stop-Process -Force; throw 'Fenêtre Faisceau : échec' }
 Photo 'fenetre-ecran.png'
 $p.Refresh(); Write-Host "Titre : $($p.MainWindowTitle)"
 if (Test-Path "$d\transfert.json") { throw 'Le fichier de transfert est resté.' }
