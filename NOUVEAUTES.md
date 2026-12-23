@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 3.5
+- Accueil « Que veux-tu faire ? », mode simple et étapes guidées jusqu'à Démarrer.
+- Recherche de fonctions (Ctrl+K), favoris et menus personnalisés.
+- Assistant de premier branchement, rapport de diagnostic, sauvegarde automatique sur le disque.
+- 24 projets prêts à graver, engrenages, plaques en braille, espacement des lettres.
+- Nouvelle fenêtre Faisceau, à essayer dans Outils laser › Fenêtre et liaison USB.
+
 ## 3.4
 - Programme d'installation : menu Démarrer, icône du Bureau, désinstallation depuis Windows.
 - Nouvelles versions installables sans fermer Faisceau : Outils laser › À propos et mises à jour.

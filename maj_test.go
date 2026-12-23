@@ -23,6 +23,9 @@ func build(t *testing.T, dir, out, ver string) []byte {
 	t.Helper()
 	src := filepath.Join(dir, "src"+ver)
 	os.MkdirAll(src, 0o755)
+	if err := os.CopyFS(filepath.Join(src, "tiers"), os.DirFS("tiers")); err != nil {
+		t.Fatal(err)
+	}
 	es, _ := os.ReadDir(".")
 	for _, e := range es {
 		if e.IsDir() || strings.HasSuffix(e.Name(), "_test.go") || strings.HasSuffix(e.Name(), ".exe") || strings.HasSuffix(e.Name(), ".zip") || strings.HasSuffix(e.Name(), ".syso") {

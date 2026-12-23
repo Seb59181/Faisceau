@@ -31,13 +31,16 @@ jobs:
           "v=$v" >> $env:GITHUB_OUTPUT
       - name: Essais (dont la mise à jour du programme)
         run: |
+          go mod verify
           go vet .
           go test -tags essai -count=1 -v .
       - name: Fabrication
         run: |
           $env:CGO_ENABLED = '0'
           $v = '${{ steps.v.outputs.v }}'
-          go run github.com/tc-hib/go-winres@v0.3.3 simply --arch amd64 --manifest gui --icon installation/faisceau.ico --product-name Faisceau --file-description "Faisceau, gravure et découpe laser" --original-filename Faisceau.exe --product-version $v --file-version $v
+          go install github.com/tc-hib/go-winres@v0.3.3
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$(go env GOPATH)\bin\go-winres.exe" make --arch amd64 --product-version $v --file-version $v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           go build -trimpath -ldflags "-H=windowsgui -s -w" -o Faisceau.exe .
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -52,6 +55,14 @@ jobs:
         run: ./installation/essai-installation.ps1 -Setup ./Faisceau-Installation.exe -Version ${{ steps.v.outputs.v }}
       - name: Essai avec le vrai Edge déjà ouvert
         run: ./installation/essai-edge.ps1 -Exe ./Faisceau.exe -Attendu
+      - name: Essai de la fenêtre Faisceau
+        run: ./installation/essai-fenetre.ps1 -Exe ./Faisceau.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures
+          path: fenetre-*.png
+          if-no-files-found: ignore
       - name: Publication si le numéro de version est nouveau
         id: pub
         env:

@@ -17,6 +17,7 @@ func init() {
 	}
 	if u := os.Getenv("FAISCEAU_MAJ"); u != "" {
 		releases = u
+		anyPort = true
 		firstPage, idle = 3*time.Second, 3*time.Second
 		exe, _ := os.Executable()
 		fakeWindow = func() *window_ {

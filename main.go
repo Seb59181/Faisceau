@@ -188,9 +188,13 @@ func localMux(host string) http.Handler {
 	m.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
+		if pendingTransfer() {
+			w.Write(transferPage)
+			return
+		}
 		w.Write(page)
 	})
-	m.HandleFunc("POST /api/ping", api(1<<16, func([]byte, *http.Request) any { return map[string]string{"app": "faisceau"} }))
+	m.HandleFunc("POST /api/ping", api(1<<16, func([]byte, *http.Request) any { return map[string]any{"app": "faisceau", "native": usingNative} }))
 	m.HandleFunc("POST /api/version", api(1<<16, func([]byte, *http.Request) any { return map[string]string{"v": version()} }))
 	m.HandleFunc("POST /api/update", api(1<<16, func([]byte, *http.Request) any { return updateNow(host) }))
 	m.HandleFunc("POST /api/updstate", api(1<<16, func([]byte, *http.Request) any {
@@ -200,6 +204,9 @@ func localMux(host string) http.Handler {
 		}
 		return s
 	}))
+	serialRoutes(m, api)
+	backupRoutes(m, api)
+	windowRoutes(m, api)
 	m.HandleFunc("POST /api/config", api(1<<16, func(b []byte, _ *http.Request) any {
 		var q struct {
 			Set  bool `json:"set"`
@@ -356,9 +363,9 @@ func sendOpen(url string, f msg) bool {
 func main() {
 	addr := fmt.Sprintf("127.0.0.1:%d", port)
 	url := "http://" + addr + "/"
-	window := takeover() // fenêtre déjà ouverte par la version précédente, juste après une mise à jour
+	window, taken := takeover() // fenêtre déjà ouverte par la version précédente, juste après une mise à jour
 	ln, err := net.Listen("tcp", addr)
-	for i := 0; err != nil && window != 0 && i < 50; i++ {
+	for i := 0; err != nil && taken && i < 50; i++ {
 		time.Sleep(100 * time.Millisecond)
 		ln, err = net.Listen("tcp", addr)
 	}
@@ -373,30 +380,12 @@ func main() {
 		for _, f := range fs {
 			ok = sendOpen(url, f) && ok
 		}
-		if len(fs) == 0 || !ok {
+		if (len(fs) == 0 || !ok) && !readConfig().Native {
 			openWindow(url)
+		} else if len(fs) == 0 {
+			alert("Faisceau", "Faisceau est déjà ouvert.")
 		}
 		return
-	}
-	var win *window_
-	if window == 0 {
-		cleanOld()
-		if up := checkUpdate(); up != nil {
-			srv := &http.Server{Handler: alive.track(updateMux(addr, up))}
-			go srv.Serve(ln)
-			win = openWindow(url)
-			if win != nil && up.install() == nil {
-				srv.Close()
-				if restart(win.pid) == nil {
-					return // la nouvelle version prend le relais dans la même fenêtre
-				}
-				rollback()
-			}
-			srv.Close()
-			if ln, err = relisten(addr); err != nil {
-				return
-			}
-		}
 	}
 	for _, f := range argFiles() {
 		h.file(f.Name, f.Data)
@@ -408,26 +397,76 @@ func main() {
 		}
 	}
 	alive.touch()
-	windowPID = window
-	serve(ln, addr)
-	go registerVersion()
-	if window != 0 {
+	if taken {
+		windowPID = window
+		serve(ln, addr)
+		go registerVersion()
 		go func() { time.Sleep(20 * time.Second); cleanOld() }()
-		waitPID(window)
-		alive.waitIdle()
+		if window != 0 { // la fenêtre Edge de la version précédente continue avec nous
+			waitPID(window)
+			alive.waitIdle()
+			return
+		}
+		showAndWait(url, nil)
 		return
+	}
+	cleanOld()
+	up := checkUpdate()
+	if up == nil {
+		serve(ln, addr)
+		go registerVersion()
+		showAndWait(url, nil)
+		return
+	}
+	srv := &http.Server{Handler: alive.track(updateMux(addr, up))}
+	go srv.Serve(ln)
+	showAndWait(url, func(pid int) { // pendant que la fenêtre montre la progression
+		ok := up.install() == nil
+		srv.Close()
+		if ok {
+			if restart(pid) == nil {
+				os.Exit(0) // la nouvelle version prend le relais
+			}
+			rollback()
+		}
+		ln, err := relisten(addr)
+		if err != nil {
+			os.Exit(1)
+		}
+		serve(ln, addr)
+	})
+}
+
+// showAndWait ouvre la fenêtre choisie et ne rend la main que lorsqu'elle est fermée.
+func showAndWait(url string, during func(pid int)) {
+	var win *window_
+	if fakeWindow == nil && readConfig().Native {
+		if win = openNative(url); win == nil {
+			c := readConfig()
+			c.Native = false
+			c.Note = "La fenêtre Faisceau n'a pas pu s'ouvrir (WebView2 absent ?) : retour à la fenêtre Edge."
+			writeConfig(c)
+		}
 	}
 	if win == nil {
 		win = openWindow(url)
 	}
+	pid := 0
 	if win != nil {
-		windowPID = win.pid
+		pid = win.pid
+	}
+	windowPID = pid
+	if during != nil {
+		go during(pid)
 	}
 	if win == nil {
 		select {} // navigateur par défaut : le serveur reste actif
 	}
 	win.wait()
-	alive.waitIdle() // Edge peut rendre la main tout de suite alors que la fenêtre reste ouverte
+	if !win.native {
+		alive.waitIdle() // Edge peut rendre la main tout de suite alors que la fenêtre reste ouverte
+	}
+	laserOff()
 }
 
 func relisten(addr string) (ln net.Listener, err error) {

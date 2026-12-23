@@ -1,0 +1,40 @@
+# Essai de la fenêtre Faisceau (WebView2) : ouverture, transfert des projets, fermeture, avertissement pendant un travail.
+param([string]$Exe)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type 'using System;using System.Runtime.InteropServices;public class U{[DllImport("user32.dll")]public static extern IntPtr FindWindow(string c,string t);[DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);[DllImport("user32.dll")]public static extern int GetDlgCtrlID(IntPtr h);}'
+function Photo($f) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); try { $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\$f") } catch { Write-Host "capture d'écran impossible" } }
+$d = Join-Path $env:LOCALAPPDATA 'Faisceau'; New-Item $d -ItemType Directory -Force | Out-Null
+$cfg = "$d\lanceur.json"; $avant = if (Test-Path $cfg) { Get-Content $cfg -Raw } else { $null }
+'{"native":true,"noUpdate":true}' | Set-Content $cfg -Encoding utf8NoBOM
+'{"ls":{"faisceau.essai":"ok","faisceau.tour":"1"},"db":{"bedref":"photo"}}' | Set-Content "$d\transfert.json" -Encoding utf8NoBOM
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
+$p = Start-Process $Exe -PassThru
+node installation/essai-fenetre.mjs; if ($LASTEXITCODE) { Get-Content $cfg; Photo 'fenetre-ecran.png'; $p | Stop-Process -Force; throw 'Fenêtre Faisceau : échec' }
+Photo 'fenetre-ecran.png'
+$p.Refresh(); Write-Host "Titre : $($p.MainWindowTitle)"
+if (Test-Path "$d\transfert.json") { throw 'Le fichier de transfert est resté.' }
+$p.CloseMainWindow() | Out-Null
+if (-not $p.WaitForExit(15000)) { $p.Kill(); throw 'Faisceau ne s''arrête pas quand on ferme sa fenêtre.' }
+Write-Host 'Fermeture normale : OK'
+Start-Sleep 3
+'{"ls":{"faisceau.essai":"ok","faisceau.tour":"1"},"db":{"bedref":"photo"}}' | Set-Content "$d\transfert.json" -Encoding utf8NoBOM
+$p = Start-Process $Exe -PassThru
+node installation/essai-fenetre.mjs travail; if ($LASTEXITCODE) { $p | Stop-Process -Force; throw 'Second lancement : échec' }
+$p.Refresh(); $h = $p.MainWindowHandle
+[U]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+Start-Sleep 3
+Photo 'fenetre-avertissement.png'
+if ($p.HasExited) { throw 'Faisceau s''est fermé pendant un travail sans prévenir.' }
+$box = [U]::FindWindow('#32770', 'Faisceau'); if ($box -eq [IntPtr]::Zero) { $p.Kill(); throw 'L''avertissement n''apparaît pas.' }
+[U]::PostMessage($box, 0x111, [IntPtr]7, [IntPtr]::Zero) | Out-Null # Non
+Start-Sleep 2
+if ($p.HasExited) { throw '« Non » n''a pas gardé Faisceau ouvert.' }
+[U]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+Start-Sleep 2
+$box = [U]::FindWindow('#32770', 'Faisceau'); [U]::PostMessage($box, 0x111, [IntPtr]6, [IntPtr]::Zero) | Out-Null # Oui
+if (-not $p.WaitForExit(15000)) { $p.Kill(); throw '« Oui » ne ferme pas Faisceau.' }
+Write-Host 'Avertissement pendant un travail : OK'
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = ''
+if ($avant) { $avant | Set-Content $cfg -Encoding utf8NoBOM } else { Remove-Item $cfg }
+exit 0

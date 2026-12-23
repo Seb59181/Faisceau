@@ -34,8 +34,9 @@ var fakeWindow func() *window_
 const maxExe = 80 << 20
 
 type window_ struct {
-	pid  int
-	wait func()
+	native bool
+	pid    int
+	wait   func()
 }
 
 var (
@@ -72,6 +73,8 @@ func newer(a, b string) bool {
 
 type config struct {
 	NoUpdate bool   `json:"noUpdate"`
+	Native   bool   `json:"native,omitempty"`
+	Backup   string `json:"backup,omitempty"`
 	Note     string `json:"note,omitempty"`
 }
 
@@ -289,14 +292,14 @@ func cleanOld() {
 	}
 }
 
-func takeover() int {
+func takeover() (int, bool) {
 	if len(os.Args) > 1 {
 		if v, ok := strings.CutPrefix(os.Args[1], "--reprise="); ok {
 			n, _ := strconv.Atoi(v)
-			return n
+			return n, true
 		}
 	}
-	return 0
+	return 0, false
 }
 
 // updateMux : l'écran affiché dans la fenêtre pendant la mise à jour.
@@ -349,6 +352,7 @@ func updateNow(addr string) any {
 			return
 		}
 		time.Sleep(600 * time.Millisecond) // laisse la page lire « redémarrage »
+		laserOff()
 		server.Close()
 		if restart(windowPID) == nil {
 			os.Exit(0)
