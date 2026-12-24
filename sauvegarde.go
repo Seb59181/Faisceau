@@ -39,6 +39,9 @@ type choice struct {
 
 func backupChoices() []choice {
 	c := []choice{{"Dossier Faisceau", defaultBackupDir()}}
+	for _, d := range driveDirs() {
+		c = append(c, choice{"Google Drive", filepath.Join(d, "Faisceau")})
+	}
 	seen := map[string]bool{}
 	for _, v := range []string{"OneDriveConsumer", "OneDrive", "OneDriveCommercial"} {
 		if d := os.Getenv(v); d != "" && !seen[d] {

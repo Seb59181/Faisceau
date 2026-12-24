@@ -76,6 +76,7 @@ type config struct {
 	Native   bool   `json:"native,omitempty"`
 	Backup   string `json:"backup,omitempty"`
 	Note     string `json:"note,omitempty"`
+	Sync     string `json:"sync,omitempty"`
 }
 
 func configPath() string {

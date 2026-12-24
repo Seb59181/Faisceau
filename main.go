@@ -206,6 +206,7 @@ func localMux(host string) http.Handler {
 	}))
 	serialRoutes(m, api)
 	backupRoutes(m, api)
+	syncRoutes(m, api)
 	windowRoutes(m, api)
 	m.HandleFunc("POST /api/config", api(1<<16, func(b []byte, _ *http.Request) any {
 		var q struct {

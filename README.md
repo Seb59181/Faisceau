@@ -14,6 +14,10 @@ Les bibliothèques utilisées par le programme sont dans `tiers/`, avec leurs li
 
 À chaque lancement, `Faisceau.exe` lit `latest.json` dans la dernière version publiée ici. S'il en existe une plus récente, il la télécharge, contrôle son empreinte SHA-256, se remplace et s'ouvre. En cas de problème, l'ancienne version reste en place. Aucune donnée n'est envoyée. Ce comportement se coupe dans **Outils laser › À propos et mises à jour**.
 
+## Réglages sur Google Drive
+
+Outils laser › Réglages sur Google Drive : le tableau des matériaux et les réglages sont lus dans le fichier choisi à l'ouverture, puis enregistrés quelques secondes après chaque changement. Il faut « Google Drive pour ordinateur » (ou OneDrive, ou n'importe quel dossier). Faisceau ne se connecte à aucun compte.
+
 ## Publier une version
 
 1. Changer `APP_VERSION` dans `Faisceau.html`.

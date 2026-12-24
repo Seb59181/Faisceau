@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 3.6
+- Plaques identiques : décompte à la fin de chaque plaque, reprise sur validation.
+- Réglages et tableau des matériaux sur Google Drive : chargés à l'ouverture, enregistrés après chaque changement.
+- Bilan après travail : corrige le calque et le tableau des matériaux.
+- Lanternes, vitraux en couleurs, mandalas en couches, maquettes de maison, croquis et signatures.
+- Fiche produit à imprimer et partage d'un projet en un seul fichier.
+
 ## 3.5
 - Accueil « Que veux-tu faire ? », mode simple et étapes guidées jusqu'à Démarrer.
 - Recherche de fonctions (Ctrl+K), favoris et menus personnalisés.

@@ -27,6 +27,15 @@ node installation/essai-fenetre.mjs; if ($LASTEXITCODE) {
   Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ForEach-Object { $_.CommandLine.Substring(0, [Math]::Min(900, $_.CommandLine.Length)) }
   Get-NetTCPConnection -State Listen -LocalPort 9333 -ErrorAction SilentlyContinue | Out-String
   $p | Stop-Process -Force; throw 'Fenêtre Faisceau : échec' }
+# « Enregistrer sous » des réglages : la fenêtre Windows s'ouvre et renvoie le fichier choisi
+$j = Start-Job { Invoke-RestMethod 'http://127.0.0.1:47815/api/syncpick' -Method Post -Headers @{ 'X-Faisceau' = '1' } -Body '{}' -TimeoutSec 60 | ConvertTo-Json -Compress }
+$box = [IntPtr]::Zero; for ($i = 0; $i -lt 60 -and $box -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 500; $box = [U]::FindWindow('#32770', 'Fichier de réglages Faisceau') }
+if ($box -eq [IntPtr]::Zero) { $p.Kill(); throw 'La fenêtre « Enregistrer sous » ne s''ouvre pas.' }
+Start-Sleep 2; Photo 'fenetre-reglages.png'
+[U]::PostMessage($box, 0x111, [IntPtr]1, [IntPtr]::Zero) | Out-Null
+$r = $j | Wait-Job -Timeout 40 | Receive-Job; Write-Host "Fichier de réglages : $r"
+if ($r -notmatch 'Faisceau reglages\.json') { $p.Kill(); throw 'Le fichier choisi n''est pas revenu.' }
+Invoke-RestMethod 'http://127.0.0.1:47815/api/sync' -Method Post -Headers @{ 'X-Faisceau' = '1' } -Body '{"path":""}' | Out-Null
 Photo 'fenetre-ecran.png'
 $p.Refresh(); Write-Host "Titre : $($p.MainWindowTitle)"
 if (Test-Path "$d\transfert.json") { throw 'Le fichier de transfert est resté.' }
