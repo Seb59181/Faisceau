@@ -1,5 +1,8 @@
 # Nouveautés
 
+## 3.6.3
+- Guide : chapitre complet « Home Assistant et air assist » (jeton, prise, calques, dépannage).
+
 ## 3.6.2
 - Air assist : Faisceau commande directement la prise dans Home Assistant, sans automatisation, et vérifie qu'elle est allumée avant de lancer le laser.
 
