@@ -28,7 +28,9 @@ func TestPriseDirecte(t *testing.T) {
 		st := map[bool]string{true: "on", false: "off"}
 		switch r.URL.Path {
 		case "/api/services/homeassistant/turn_on", "/api/services/homeassistant/turn_off":
-			if !stuck.Load() {
+			var q map[string]string
+			json.NewDecoder(r.Body).Decode(&q)
+			if !stuck.Load() && q["entity_id"] == "switch.air" { // les autres noms n'agissent pas sur la prise
 				v := strings.HasSuffix(r.URL.Path, "on")
 				time.AfterFunc(300*time.Millisecond, func() { on.Store(v) })
 			}
