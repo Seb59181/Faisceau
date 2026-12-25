@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 3.7
+- Nouvelle apparence : barre d'icônes, panneaux flottants, bleu pétrole plus doux.
+- Bouton jour / nuit en haut à droite.
+- Démarrer toujours visible ; il devient Arrêter pendant la gravure.
+
 ## 3.6.3
 - Guide : chapitre complet « Home Assistant et air assist » (jeton, prise, calques, dépannage).
 
