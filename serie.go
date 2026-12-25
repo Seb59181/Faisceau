@@ -121,6 +121,7 @@ func current(id string) *link {
 
 // laserOff coupe le laser (réinitialisation GRBL) avant que le programme ne s'arrête.
 func laserOff() {
+	defer plugOff() // après le laser, l'air
 	usbMu.Lock()
 	defer usbMu.Unlock()
 	if usb != nil {

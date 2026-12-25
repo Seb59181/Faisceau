@@ -1,7 +1,10 @@
 # Nouveautés
 
+## 3.6.2
+- Air assist : Faisceau commande directement la prise dans Home Assistant, sans automatisation, et vérifie qu'elle est allumée avant de lancer le laser.
+
 ## 3.6.1
-- Air assist par calque sur une prise Home Assistant (Zigbee, Wi-Fi…) : Outils laser › Air assist par Home Assistant.
+- Air assist par calque sur une prise Home Assistant (Zigbee, Wi-Fi…) : Outils laser › Air assist sur une prise.
 
 ## 3.6
 - Plaques identiques : décompte à la fin de chaque plaque, reprise sur validation.

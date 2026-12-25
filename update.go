@@ -77,6 +77,8 @@ type config struct {
 	Backup   string `json:"backup,omitempty"`
 	Note     string `json:"note,omitempty"`
 	Sync     string `json:"sync,omitempty"`
+	HaURL    string `json:"haUrl,omitempty"`
+	HaToken  string `json:"haToken,omitempty"` // chiffré par Windows
 }
 
 func configPath() string {
