@@ -1,5 +1,8 @@
 # Nouveautés
 
+## 3.6.1
+- Air assist par calque sur une prise Home Assistant (Zigbee, Wi-Fi…) : Outils laser › Air assist par Home Assistant.
+
 ## 3.6
 - Plaques identiques : décompte à la fin de chaque plaque, reprise sur validation.
 - Réglages et tableau des matériaux sur Google Drive : chargés à l'ouverture, enregistrés après chaque changement.
