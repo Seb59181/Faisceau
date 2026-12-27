@@ -54,7 +54,7 @@ jobs:
       - name: Essai du programme d'installation
         run: ./installation/essai-installation.ps1 -Setup ./Faisceau-Installation.exe -Version ${{ steps.v.outputs.v }}
       - name: Essai avec le vrai Edge déjà ouvert
-        run: ./installation/essai-edge.ps1 -Exe ./Faisceau.exe -Attendu
+        run: ./installation/essai-edge.ps1 -Exe ./Faisceau.exe
       - name: Essai de la fenêtre Faisceau
         run: |
           $env:CGO_ENABLED = '0'

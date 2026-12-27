@@ -8,7 +8,8 @@ $v = $null
 foreach ($i in 1..90) { Start-Sleep 1; try { $v = (Invoke-RestMethod 'http://127.0.0.1:47815/api/version' -Method Post -Headers @{ 'X-Faisceau' = '1' } -Body '{}' -TimeoutSec 3).v } catch { $v = $null }; if ($v -eq $Version) { break } }
 if ($v -ne $Version) { throw "La mise à jour réelle $Ancienne -> $Version n'a pas eu lieu (en service : $v)" }
 Start-Sleep 20
-$v = (Invoke-RestMethod 'http://127.0.0.1:47815/api/version' -Method Post -Headers @{ 'X-Faisceau' = '1' } -Body '{}' -TimeoutSec 3).v
+$v = $null; foreach ($i in 1..25) { try { $v = (Invoke-RestMethod 'http://127.0.0.1:47815/api/version' -Method Post -Headers @{ 'X-Faisceau' = '1' } -Body '{}' -TimeoutSec 3).v; break } catch { Start-Sleep 1 } }
+if ($v -ne $Version) { throw 'Faisceau ne répond plus après la mise à jour.' }
 Write-Host "OK : mise à jour réelle $Ancienne -> $v, toujours en service 20 s après"
 Get-Process msedge, Faisceau -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 exit 0

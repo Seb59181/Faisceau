@@ -6,7 +6,7 @@ Gravure et découpe laser en français, pour machines GRBL (réglages de départ
 
 Une [version sans installation](https://github.com/Seb59181/Faisceau/releases/latest/download/Faisceau.zip) existe aussi.
 
-Faisceau s'ouvre dans Microsoft Edge ou Google Chrome, ou dans sa propre fenêtre (Outils laser › Fenêtre et liaison USB). `Faisceau.html` peut aussi s'ouvrir directement dans l'un des deux navigateurs.
+Faisceau s'ouvre dans sa propre fenêtre (composant WebView2, fourni avec Windows 11). `Faisceau.html` peut aussi s'ouvrir directement dans l'un des deux navigateurs.
 
 Les bibliothèques utilisées par le programme sont dans `tiers/`, avec leurs licences.
 

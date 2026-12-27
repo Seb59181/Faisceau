@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// Choix de la fenêtre (Edge ou Faisceau) et transfert des données de l'une à l'autre.
+// Fenêtre de Faisceau, et transfert des données depuis l'ancienne fenêtre Edge (jusqu'à la 3.10).
 
 //go:embed transfert.html
 var transferPage []byte
@@ -20,6 +20,18 @@ func init() { runtime.LockOSThread() } // la fenêtre Windows doit vivre sur le 
 func transferFile() string { return filepath.Join(filepath.Dir(configPath()), "transfert.json") }
 
 func pendingTransfer() bool { _, err := os.Stat(transferFile()); return err == nil }
+
+// edgeProfile : des projets sont encore dans l'ancienne fenêtre Edge.
+func edgeProfile() bool {
+	d := filepath.Dir(configPath())
+	fi, err := os.Stat(filepath.Join(d, "fenetre", "Default"))
+	return err == nil && fi.IsDir()
+}
+
+// migrating : la page ouverte dans Edge doit transférer ses données puis passer dans la fenêtre Faisceau.
+func migrating() bool {
+	return fakeWindow == nil && !usingNative && !readConfig().Native && nativeVersion() != ""
+}
 
 func windowRoutes(m *http.ServeMux, api func(int64, func([]byte, *http.Request) any) http.HandlerFunc) {
 	m.HandleFunc("POST /api/info", api(1<<16, func([]byte, *http.Request) any { return info() }))

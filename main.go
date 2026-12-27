@@ -194,7 +194,9 @@ func localMux(host string) http.Handler {
 		}
 		w.Write(page)
 	})
-	m.HandleFunc("POST /api/ping", api(1<<16, func([]byte, *http.Request) any { return map[string]any{"app": "faisceau", "native": usingNative} }))
+	m.HandleFunc("POST /api/ping", api(1<<16, func([]byte, *http.Request) any {
+		return map[string]any{"app": "faisceau", "native": usingNative, "move": migrating()}
+	}))
 	m.HandleFunc("POST /api/version", api(1<<16, func([]byte, *http.Request) any { return map[string]string{"v": version()} }))
 	m.HandleFunc("POST /api/check", api(1<<16, func([]byte, *http.Request) any { return lookup() }))
 	m.HandleFunc("POST /api/update", api(1<<16, func([]byte, *http.Request) any { return updateNow(host) }))
@@ -210,6 +212,7 @@ func localMux(host string) http.Handler {
 	syncRoutes(m, api)
 	haRoutes(m, api)
 	windowRoutes(m, api)
+	projectRoutes(m, api)
 	m.HandleFunc("POST /api/config", api(1<<16, func(b []byte, _ *http.Request) any {
 		var q struct {
 			Set  bool `json:"set"`
@@ -383,9 +386,9 @@ func main() {
 		for _, f := range fs {
 			ok = sendOpen(url, f) && ok
 		}
-		if (len(fs) == 0 || !ok) && !readConfig().Native {
+		if (len(fs) == 0 || !ok) && fakeWindow != nil {
 			openWindow(url)
-		} else if len(fs) == 0 {
+		} else if !showExisting() && len(fs) == 0 {
 			alert("Faisceau", "Faisceau est déjà ouvert.")
 		}
 		return
@@ -443,12 +446,18 @@ func main() {
 // showAndWait ouvre la fenêtre choisie et ne rend la main que lorsqu'elle est fermée.
 func showAndWait(url string, during func(pid int)) {
 	var win *window_
-	if fakeWindow == nil && readConfig().Native {
-		if win = openNative(url); win == nil {
-			c := readConfig()
-			c.Native = false
-			c.Note = "La fenêtre Faisceau n'a pas pu s'ouvrir (WebView2 absent ?) : retour à la fenêtre Edge."
+	if fakeWindow == nil {
+		c := readConfig()
+		if !c.Native && !edgeProfile() { // première installation : rien à transférer
+			c.Native, c.Note = true, ""
 			writeConfig(c)
+		}
+		if c.Native {
+			win = openNative(url)
+		}
+		if win == nil && (c.Native || nativeVersion() == "") {
+			needWebView()
+			os.Exit(1)
 		}
 	}
 	if win == nil {

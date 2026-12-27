@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 3.11
+
+- Faisceau a sa propre fenêtre, sans Edge ni Chrome. Les projets et réglages sont transférés au premier lancement.
+- Version affichée en haut à gauche : un clic vérifie et installe la mise à jour.
+- Le graveur déjà connu se reconnecte tout seul, au démarrage et quand on rebranche le câble.
+- La dernière session est rouverte, sans dessin d'exemple. À la fermeture, Faisceau propose d'enregistrer dans Faisceau › Projets.
+- Planche toujours affichée, taille demandée à chaque nouveau projet, dépassement surligné, bouton « Répartir sur la planche ».
+- Clic droit sur le plateau : dissocier, associer, couper, changer de calque, pivoter… et nouveaux raccourcis.
+- Fenêtre de temps déplaçable et réductible, avec barre de progression.
+- Pas de la grille réglable, avec accrochage.
+- Cadrage plus clair ; point laser visible à 5 % par défaut, éteint après 2 secondes à l'arrêt.
+- Simulation : vraies courbes, trace qui s'efface seule, bandeau qui ne chevauche plus les étapes.
+
 ## 3.10
 
 - Découpe : un trait commun à deux contours (à 0,1 mm près) n'est plus coupé deux fois. Le nombre de passes réglé reste respecté. Sans effet sur les calques avec ponts, pointillés ou points.
