@@ -1,5 +1,9 @@
 # Nouveautés
 
+## 3.9
+
+- Mode simulation : un laser virtuel pour essayer le cadrage et la gravure sans machine, avec la trace à l'écran, les trajets à vide en rouge et une vitesse de × 1 à × 100.
+
 ## 3.8.3
 
 - Trajets : quand un seul objet contient plusieurs copies (import DXF ou SVG), chaque copie est finie avant de passer à la suivante. Les contours de découpe servent de repères : une pièce commencée est terminée.
