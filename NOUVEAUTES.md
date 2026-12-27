@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 3.8.1
+
+- Correction : « Disposer sur le plateau » et « Personnalisation en série » ne fonctionnaient plus dans la 3.8.
+- Bilan après travail : un réglage jugé « Parfait » n'est plus redemandé tant qu'il ne change pas.
+- Trajets : les dessins proches sont aussi regroupés quand un cadre tracé les entoure.
+- Aperçu et contrôle plus rapides sur les remplissages par contours.
+
 ## 3.8
 - Cadrer : bouton en haut, planche affichée, marges, centrage, tour en boucle et coins.
 - Trajets : chaque dessin est fini avant de passer au voisin, beaucoup moins de déplacements à vide.

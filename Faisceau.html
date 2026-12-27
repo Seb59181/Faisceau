@@ -1766,11 +1766,11 @@ const m2w=(x,y)=>S.mach.origin==='bl'?[x,S.bed.h-y]:[x,y];
 function layerSets(L){return[L,...(L.subs||[]).filter(s=>s.on!==false).map(s=>({...L,...s,name:L.name+' · '+(s.name||'sous-calque'),subs:[]}))]}
 /* Regroupe les objets proches : chaque dessin est fini avant de passer au voisin.
    Une découpe qui entoure plusieurs copies identiques (la planche elle-même) passe à la fin. */
-function clusters(objs,gap){const B=objs.map(o=>{const b=ubox([o]);return{o,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1}}),inn=(a,b)=>a.x0<=b.x0+.01&&a.y0<=b.y0+.01&&a.x1>=b.x1-.01&&a.y1>=b.y1-.01;
+function jobClusters(objs,gap,lift){const B=objs.map(o=>{const b=ubox([o]);return{o,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1}}),inn=(a,b)=>a.x0<=b.x0+.01&&a.y0<=b.y0+.01&&a.x1>=b.x1-.01&&a.y1>=b.y1-.01;
  const join=L=>{const P=L.map((_,i)=>i),f=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},ord=L.map((_,i)=>i).sort((a,b)=>L[a].x0-L[b].x0);for(let a=0;a<ord.length;a++)for(let b=a+1;b<ord.length;b++){const p=L[ord[a]],q=L[ord[b]];if(q.x0>p.x1+gap)break;if(q.y0<=p.y1+gap&&q.y1>=p.y0-gap)P[f(ord[a])]=f(ord[b])}
   const M=new Map();L.forEach((b,i)=>{const k=f(i),c=M.get(k);if(c){c.objs.push(b.o);c.x0=Math.min(c.x0,b.x0);c.y0=Math.min(c.y0,b.y0);c.x1=Math.max(c.x1,b.x1);c.y1=Math.max(c.y1,b.y1)}else M.set(k,{objs:[b.o],x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1})});return[...M.values()]};
- const big=[];let rest=B;for(const c of [...B].sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0)).slice(0,6)){if(S.layers[c.o.layer].mode!=='line')continue;const ins=rest.filter(b=>b!==c&&inn(c,b));if(ins.length<2)continue;const sig=new Map();for(const q of join(ins)){const k=Math.round(q.x1-q.x0)+'x'+Math.round(q.y1-q.y0)+'x'+q.objs.length;sig.set(k,(sig.get(k)||0)+1)}
-  if([...sig.values()].some(n=>n>1)){rest=rest.filter(b=>b!==c);big.unshift({objs:[c.o],x0:c.x0,y0:c.y0,x1:c.x1,y1:c.y1,last:true})}}
+ const big=[];let rest=B;for(const c of [...B].sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0)).slice(0,6)){if(S.layers[c.o.layer].mode!=='line')continue;const ins=rest.filter(b=>b!==c&&inn(c,b));if(ins.length<2)continue;const sig=new Map(),J=join(ins);for(const q of J){const k=Math.round(q.x1-q.x0)+'x'+Math.round(q.y1-q.y0)+'x'+q.objs.length;sig.set(k,(sig.get(k)||0)+1)}
+  if(lift?J.length>1:[...sig.values()].some(n=>n>1)){rest=rest.filter(b=>b!==c);big.unshift({objs:[c.o],x0:c.x0,y0:c.y0,x1:c.x1,y1:c.y1,last:true})}}
  return[...join(rest),...big]}
 function build(){
  let ops=[],cx=0,cy=S.mach.origin==='bl'?S.bed.h:0,pm='';
@@ -1800,7 +1800,8 @@ function build(){
    const r={ops:out,cx,cy,pm};[ops,cx,cy,pm]=st;return r};
   const one=[{objs}];let best=null;
   if(b.solo||S.opt.near===false||objs.length<2)best=run(one);
-  else{const c0=clusters(objs,0),c1=clusters(objs,4),img=objs.some(o=>o.t==='img');if(c0.length<2)best=run(one);else if(c0.length>300)best=run(c1);else{best=run(c0);if(!img){const T=r=>estTime([{r:1,x:cx,y:cy},...r.ops]);let t=T(best)*.97;for(const c of c1.length>1&&c1.length<c0.length?[c1,one]:[one]){const r=run(c),q=T(r);if(q<t){t=q;best=r}}}}}
+  else{const img=objs.some(o=>o.t==='img'),L=[],seen=new Set();for(const[g,l]of[[0,0],[0,1],[4,0],[4,1]]){const c=jobClusters(objs,g,l),k=c.map(q=>q.objs.map(o=>o.id).join()).sort().join('|');if(c.length>1&&!seen.has(k)){seen.add(k);L.push(c)}}
+   const small=L.filter(c=>c.length<=300);if(!L.length)best=run(one);else if(!small.length)best=run(L.at(-1));else{const t0=performance.now(),T=r=>estTime([{r:1,x:cx,y:cy},...r.ops]);best=run(small[0]);let t=T(best);if(!img)for(const c of[...small.slice(1),one]){if(performance.now()-t0>1200)break;const r=run(c),q=T(r);if(q<t*.97){t=q;best=r}}}}
   for(const o of best.ops)ops.push(o);cx=best.cx;cy=best.cy;pm=best.pm}
  return ops}
 function bboxP(p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return{x0,y0,x1,y1}}
@@ -2988,7 +2989,7 @@ function importFai(d,fname){if(!d||d.format!=='faisceau-sauvegarde')throw new Er
 }
 
 /* ================= v3 : version, stockage, matériaux par calque, contrôle, imbrication, stock ================= */
-const APP_VERSION='3.8';
+const APP_VERSION='3.8.1';
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('faisceau',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}};
@@ -3813,25 +3814,30 @@ function plqRedo(){if(!PLQ||!PLQ.done)return;PLQ.done--;PLQ.ts.pop();savePlq();r
 function afterJob(j,dt){jobBar();if(ALERT.son)endRing();let end=false,mid=false;if(j.plq&&PLQ){PLQ.done++;PLQ.ts.push(dt);end=plqLeft()<1;mid=!end;savePlq();log(end?`Série terminée : ${PLQ.total} plaques`:`Plaque ${PLQ.done} sur ${PLQ.total} terminée, il en reste ${plqLeft()}`)}
  const P=PLQ;if(end){PLQ=null;S.job.plates=1;savePlq();autosave();renderSide()}
  BILAN.last={names:j.layers||[],t:Date.now()};if(!$('#modal').hidden){if(mid)toast(`Plaque ${P.done} sur ${P.total} terminée`);else if(end)toast(`Les ${P.total} plaques sont terminées`);return}
- const avg=P?P.ts.reduce((a,b)=>a+b,0)/P.ts.length:0,ask=BILAN.on&&(!mid||P.done===1)&&bilanRows().length>0,bl=ask?`<div class="card" style="margin:0;display:grid;gap:10px"><b>Le résultat ?</b>${bilanBody()}</div>`:'';
+ const avg=P?P.ts.reduce((a,b)=>a+b,0)/P.ts.length:0,todo=bilanAsk(),ask=BILAN.on&&(!mid||P.done===1)&&todo.length>0,bl=ask?`<div class="card" style="margin:0;display:grid;gap:10px"><b>Le résultat ?</b>${bilanBody(todo)}</div>`:'';
  if(mid){modal(`Plaque ${P.done} terminée`,`<div class="pqn"><b>${plqLeft()}</b><span>plaque${plS(plqLeft())} à faire sur ${P.total}</span></div>${plqDots()}<p class="muted" style="margin:0">Environ ${fmtT(avg*plqLeft())} de gravure restante. Attends que la fumée soit évacuée, retire la plaque et pose la suivante au même endroit.</p>${bl}<label class="chk"><input type="checkbox" id="pqOk"> La nouvelle plaque est en place</label>`,
   [{t:'Plus tard'},{t:'Refaire celle-ci',fn:()=>{plqRedo()}},{t:`Lancer la plaque ${P.done+1}`,pri:1,fn:()=>{if(!$('#pqOk').checked){toast('Coche d\'abord « La nouvelle plaque est en place »');return false}bilanApply();if(P.sig!==plqSig()&&bilanChanged)P.sig=plqSig();setTimeout(plqNext,50)}}]);bilanWire();return}
  if(end){modal(`Les ${P.total} plaques sont terminées`,`${`<div class="pq">${P.total<=60?'<i class="ok"></i>'.repeat(P.total):''}</div>`}<p style="margin:0">Temps de gravure : ${fmtT(P.ts.reduce((a,b)=>a+b,0))}, soit ${fmtT(avg)} par plaque.</p>${bl}`,[{t:'Terminé',pri:1,fn:()=>{bilanApply()}}]);bilanWire();return}
- if(ask){modal('Travail terminé',`<div class="pqn"><b>${clk(dt)}</b><span>de gravure</span></div><p class="muted" style="margin:0">Dis comment c'est : Faisceau propose la correction pour la prochaine fois.</p>${bilanBody()}<label class="chk"><input type="checkbox" id="blN"> Ne plus demander après chaque travail</label>`,[{t:'Passer',fn:()=>{bilanOff()}},{t:'Enregistrer',pri:1,fn:()=>{bilanOff();bilanApply()}}]);bilanWire()}else endDialog(j,dt)}
+ if(ask){modal('Travail terminé',`<div class="pqn"><b>${clk(dt)}</b><span>de gravure</span></div><p class="muted" style="margin:0">Dis comment c'est : Faisceau propose la correction pour la prochaine fois. Un réglage jugé « Parfait » n'est plus redemandé.</p>${bilanBody(todo)}<label class="chk"><input type="checkbox" id="blN"> Ne plus jamais demander</label>`,[{t:'Passer',fn:()=>{bilanOff()}},{t:'Enregistrer',pri:1,fn:()=>{bilanOff();bilanApply()}}]);bilanWire()}else endDialog(j,dt)}
 
 /* ----- 2. bilan après travail ----- */
 const BILAN={on:lsGet('faisceau.bilan',true)!==false,last:null};let bilanChanged=false;const bilanOff=()=>{if($('#blN')?.checked){BILAN.on=false;lsSet('faisceau.bilan',false);toast('Bilan automatique coupé · Outils laser › Bilan du dernier travail')}};
+/* réglages déjà jugés « Parfait » : on ne repose plus la question tant qu'ils ne changent pas */
+const okSig=L=>[L.mode,L.speed,L.power,L.passes,isCut(L)?'':L.interval,L.air?1:0,L.matN||'',L.matE??''].join('|'),okGet=()=>{const v=lsGet('faisceau.parfait',[]);return Array.isArray(v)?v:[]};
+function okSet(L,on,old){const k=okSig(L),v=okGet().filter(x=>x!==k&&x!==old);if(on)v.push(k);lsSet('faisceau.parfait',v.slice(-400))}
+const bilanAsk=()=>{const v=new Set(okGet());return bilanRows().filter(i=>!v.has(okSig(S.layers[i])))};
 const bilanRows=()=>(BILAN.last?BILAN.last.names:[]).map(n=>S.layers.findIndex(L=>L.name===n)).filter((i,k,a)=>i>=0&&a.indexOf(i)===k).slice(0,5);
 /* v : 'ok', 'weak' (pas traversé, trop clair), 'burn' (trop brûlé, trop foncé) */
 function bilanFix(L,v){const f={speed:L.speed,power:L.power,passes:L.passes},rd=x=>clamp(Math.round(x/(x<600?10:50))*(x<600?10:50),20,30000);if(v==='ok')return f;if(isCut(L)){if(v==='weak'){if(L.speed>150)f.speed=rd(L.speed*.85);else f.passes=Math.min(50,L.passes+1)}else if(L.passes>2)f.passes=L.passes-1;else f.speed=rd(L.speed*1.15)}
  else if(v==='weak'){if(L.power<=80)f.power=Math.min(100,Math.max(L.power+2,Math.round(L.power*1.2)));else f.speed=rd(L.speed*.8)}else if(L.power>=12)f.power=Math.min(L.power-2,Math.round(L.power*.82));else f.speed=rd(L.speed*1.25);return f}
 const setTxt=f=>`${f.speed} mm/min, ${f.power} %, ${f.passes} passe${plS(f.passes)}`;
-const bilanBody=()=>bilanRows().map(i=>{const L=S.layers[i],c=isCut(L);return`<div class="blr" data-bl="${i}"><div><b>${esc(L.name)}</b> <span class="muted" style="font-size:13px">${L.matN?esc(L.matN)+' '+(L.matE!==''&&L.matE!=null?eLab(L.matE):''):c?'découpe':'gravure'}</span></div><div class="btns">${[['ok','Parfait'],['weak',c?'Pas traversé':'Trop clair'],['burn',c?'Trop brûlé':'Trop foncé']].map(([k,t])=>`<button type="button" data-bv="${k}" aria-pressed="false">${t}</button>`).join('')}</div><div class="muted blx" style="font-size:13px"></div></div>`}).join('');
+const bilanBody=rows=>(rows||bilanRows()).map(i=>{const L=S.layers[i],c=isCut(L);return`<div class="blr" data-bl="${i}"><div><b>${esc(L.name)}</b> <span class="muted" style="font-size:13px">${L.matN?esc(L.matN)+' '+(L.matE!==''&&L.matE!=null?eLab(L.matE):''):c?'découpe':'gravure'}</span></div><div class="btns">${[['ok','Parfait'],['weak',c?'Pas traversé':'Trop clair'],['burn',c?'Trop brûlé':'Trop foncé']].map(([k,t])=>`<button type="button" data-bv="${k}" aria-pressed="false">${t}</button>`).join('')}</div><div class="muted blx" style="font-size:13px"></div></div>`}).join('');
 function bilanWire(){$('#dlg').addEventListener('click',e=>{const b=e.target.closest('[data-bv]');if(!b)return;const r=b.closest('[data-bl]'),L=S.layers[+r.dataset.bl],v=b.dataset.bv;r.dataset.v=v;r.querySelectorAll('[data-bv]').forEach(q=>{q.classList.toggle('pri',q===b);q.setAttribute('aria-pressed',q===b)});const f=bilanFix(L,v);r.querySelector('.blx').innerHTML=(v==='ok'?`Réglage à garder : <b>${setTxt(f)}</b>`:`${setTxt(L)} → <b>${setTxt(f)}</b>`)+(L.matN?`<br>${v==='ok'?'Marqué « essayé » dans':'Corrigé dans le calque et'} le tableau des matériaux.`:`<label class="chk" style="margin-top:6px"><input type="checkbox" class="bla"> L'ajouter au tableau des matériaux</label><div class="f2 bln" style="display:none">${field('Matériau','<input class="blm" placeholder="Contreplaqué peuplier">')}${field('Épaisseur mm','<input type="number" class="ble" min="0" step="0.1" value="3">')}</div>`)});
  $('#dlg').addEventListener('change',e=>{if(e.target.classList.contains('bla'))e.target.closest('[data-bl]').querySelector('.bln').style.display=e.target.checked?'':'none'})}
-function bilanApply(){bilanChanged=false;const R=[...$('#dlg').querySelectorAll('[data-bl][data-v]')];if(!R.length)return;const T=mtab();let n=0,marked=false;for(const r of R){const L=S.layers[+r.dataset.bl],v=r.dataset.v,old={speed:L.speed,power:L.power,passes:L.passes},f=bilanFix(L,v);if(v!=='ok'){if(!marked){mark();marked=true}Object.assign(L,f);bilanChanged=true}
+function bilanApply(){bilanChanged=false;const R=[...$('#dlg').querySelectorAll('[data-bl][data-v]')];if(!R.length)return;const T=mtab();let n=0,marked=false;for(const r of R){const L=S.layers[+r.dataset.bl],v=r.dataset.v,old={speed:L.speed,power:L.power,passes:L.passes},sig0=okSig(L),f=bilanFix(L,v);r._ok=[L,v,sig0];if(v!=='ok'){if(!marked){mark();marked=true}Object.assign(L,f);bilanChanged=true}
   const day=new Date().toLocaleDateString('fr-FR');if(L.matN){let q=T.rows.find(q=>q.m===L.matN&&String(q.e)===String(L.matE));if(!q)T.rows.push(q={m:L.matN,e:L.matE??'',air:!!L.air,x:''});Object.assign(q,{p:f.power,v:f.speed,n:f.passes,ok:v==='ok'?day:''});n++}
   else if(r.querySelector('.bla')?.checked){const m=r.querySelector('.blm').value.trim();if(m){const c=isCut(L),nm=/coupe|grav/i.test(m)?m:m+(c?' — découpe':' — gravure'),e=+r.querySelector('.ble').value||'';T.rows.push({m:nm,e,p:f.power,v:f.speed,n:f.passes,air:!!L.air,x:'',ok:v==='ok'?day:''});L.matN=nm;L.matE=e;bilanChanged=true;n++}}}
+ for(const r of R)okSet(r._ok[0],r._ok[1]==='ok',r._ok[2]);
  if(n)saveMtab(T);if(bilanChanged)changed();toast(n?'Tableau des matériaux mis à jour':bilanChanged?'Réglages du calque corrigés':'Bilan noté')}
 function bilanDialog(){if(!BILAN.last&&LASTJOB&&LASTJOB.layers)BILAN.last={names:LASTJOB.layers,t:LASTJOB.t};if(!bilanRows().length){toast('Aucun travail à évaluer dans ce projet');return}modal('Bilan du dernier travail',`<p class="muted" style="margin:0">Regarde la pièce, puis dis comment c'est. Faisceau corrige d'un petit pas à la fois : refais un essai sur une chute après une correction.</p>${bilanBody()}<label class="chk"><input type="checkbox" id="blA" ${BILAN.on?'checked':''}> Demander après chaque travail</label>`,[{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{BILAN.on=$('#blA').checked;lsSet('faisceau.bilan',BILAN.on);bilanApply()}}]);bilanWire()}
 
@@ -4000,7 +4006,7 @@ function shareOpen(raw){const d=shareClean(raw),used=[...new Set(d.objs.map(o=>o
 
 /* ----- guide, aide et recherche de la 3.6 ----- */
 {const at=GUIDE.findIndex(g=>g.id==='trouble');GUIDE.splice(at,0,{id:'v36',t:'Séries de plaques, bilan, partage',h:`<ul><li><b>Plaques identiques</b> (onglet Laser) : indique le nombre de plaques, puis Démarrer. À la fin de chacune, Faisceau affiche combien il en reste et attend que tu aies posé la suivante. Plaque ratée : « Refaire la dernière ». Le compte est gardé si tu fermes Faisceau.</li>
-<li><b>Bilan après travail</b> : dis si c'est parfait, trop brûlé ou pas traversé. Faisceau corrige le calque et le tableau des matériaux d'un petit pas. Se coupe dans Outils laser › Bilan du dernier travail.</li>
+<li><b>Bilan après travail</b> : dis si c'est parfait, trop brûlé ou pas traversé. Faisceau corrige le calque et le tableau des matériaux d'un petit pas. Un réglage jugé « Parfait » n'est plus redemandé, sauf si tu changes la vitesse, la puissance, les passages, l'intervalle, l'air ou le matériau du calque. Se coupe complètement dans Outils laser › Bilan du dernier travail.</li>
 <li><b>Fiche produit</b> (Outils laser) : une page A4 avec image, dimensions, matière et prix, à imprimer ou à envoyer.</li>
 <li><b>Partager ce projet</b> (Outils laser) : un fichier .faisceau avec le dessin, les réglages et tes conseils. Tes tarifs et ton historique n'y sont pas.</li></ul>`},{id:'v36b',t:'Lanterne, vitrail, mandala, croquis, maison',h:`<ul><li><b>Lanterne ou photophore</b> (Générateurs) : 4 à 8 côtés, six motifs, aperçu éclairé à faire tourner. Bougie LED uniquement.</li>
 <li><b>Vitrail en couleurs</b> : structure en bois et un calque par couleur. Chaque plaque a son onglet, à graver l'une après l'autre.</li>
@@ -4013,7 +4019,7 @@ document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[d
 
 
 /* ----- réglages dans un fichier choisi (Google Drive, OneDrive, autre) ----- */
-const SKEYS=['bed','mach','macros','opt','lib','quote','ha'],SLS=['mtab','stock','menus','flow','alert','bilan','fiche','auteur','tones'];
+const SKEYS=['bed','mach','macros','opt','lib','quote','ha'],SLS=['mtab','stock','menus','flow','alert','bilan','parfait','fiche','auteur','tones'];
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}':JSON.stringify(v===undefined?null:v);
 const SY={path:'',st:lsGet('faisceau.sync',null),state:'',busy:false,ask:false,pc:'',seen:'',t:0};
 const syData=()=>{const m={},l={};for(const k of SKEYS)if(S[k]!==undefined)m[k]=S[k];m.bed={w:S.bed.w,h:S.bed.h};for(const k of SLS){const v=lsGet('faisceau.'+k,null);if(v!=null)l[k]=v}l.mtab=mtab();return{machine:m,listes:l,motifs:MYLIB}};
