@@ -327,6 +327,21 @@ func updateMux(host string, u *update) http.Handler {
 
 /* ----- mise à jour demandée depuis la page ----- */
 
+// lookup : ce que la page demande à chaque ouverture de fenêtre, y compris quand Faisceau tournait déjà.
+func lookup() any {
+	if readConfig().NoUpdate || busy.Load() {
+		return map[string]string{}
+	}
+	u, err := findUpdate()
+	if err != nil {
+		return map[string]string{"err": "hors ligne"}
+	}
+	if u == nil {
+		return map[string]string{}
+	}
+	return map[string]string{"v": u.Version}
+}
+
 var (
 	live      atomic.Pointer[update]
 	server    *http.Server
@@ -339,6 +354,9 @@ func serve(ln net.Listener, addr string) {
 }
 
 func updateNow(addr string) any {
+	if busy.Load() { // jamais pendant une gravure, même demandée depuis une autre fenêtre
+		return map[string]string{"err": "Un travail est en cours : mise à jour après la fin."}
+	}
 	if u := live.Load(); u != nil && u.state.Load() != "échec" {
 		return map[string]string{"v": u.Version} // déjà en cours
 	}

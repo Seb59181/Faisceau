@@ -1,5 +1,9 @@
 # Nouveautés
 
+## 3.8.2
+
+- Mises à jour : Faisceau vérifie à chaque ouverture, même s'il tournait déjà en arrière-plan, réessaie si Internet tarde, puis installe et redémarre tout seul. Jamais pendant une gravure.
+
 ## 3.8.1
 
 - Correction : « Disposer sur le plateau » et « Personnalisation en série » ne fonctionnaient plus dans la 3.8.

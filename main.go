@@ -196,6 +196,7 @@ func localMux(host string) http.Handler {
 	})
 	m.HandleFunc("POST /api/ping", api(1<<16, func([]byte, *http.Request) any { return map[string]any{"app": "faisceau", "native": usingNative} }))
 	m.HandleFunc("POST /api/version", api(1<<16, func([]byte, *http.Request) any { return map[string]string{"v": version()} }))
+	m.HandleFunc("POST /api/check", api(1<<16, func([]byte, *http.Request) any { return lookup() }))
 	m.HandleFunc("POST /api/update", api(1<<16, func([]byte, *http.Request) any { return updateNow(host) }))
 	m.HandleFunc("POST /api/updstate", api(1<<16, func([]byte, *http.Request) any {
 		s := map[string]any{"version": version(), "etat": "", "pct": 0, "note": readConfig().Note}

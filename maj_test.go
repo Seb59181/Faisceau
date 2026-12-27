@@ -234,6 +234,21 @@ func TestMiseAJourDepuisLaPage(t *testing.T) {
 		t.Fatalf("aucune mise à jour attendue : %v", m)
 	}
 	ready = true
+	if _, m := ask("check"); m["v"] != "3.4" {
+		t.Fatalf("3.4 attendue à la vérification : %v", m)
+	}
+	busyOn := func(on bool) {
+		r, _ := http.NewRequest("POST", fmt.Sprintf("http://127.0.0.1:%d/api/busy", port), strings.NewReader(fmt.Sprintf(`{"on":%t}`, on)))
+		r.Header.Set("X-Faisceau", "1")
+		if res, err := (&http.Client{Timeout: time.Second, Transport: &http.Transport{}}).Do(r); err == nil {
+			res.Body.Close()
+		}
+	}
+	busyOn(true)
+	if _, m := ask("update"); m["v"] != nil || m["err"] == nil {
+		t.Fatalf("mise à jour refusée pendant un travail : %v", m)
+	}
+	busyOn(false)
 	if _, m := ask("update"); m["v"] != "3.4" {
 		t.Fatalf("3.4 attendue : %v", m)
 	}
