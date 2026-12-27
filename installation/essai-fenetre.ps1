@@ -43,6 +43,18 @@ $p.CloseMainWindow() | Out-Null
 if (-not $p.WaitForExit(15000)) { $p.Kill(); throw 'Faisceau ne s''arrête pas quand on ferme sa fenêtre.' }
 Write-Host 'Fermeture normale : OK'
 Start-Sleep 3
+$projets = Join-Path $env:USERPROFILE 'Faisceau\Projets'; Remove-Item $projets -Recurse -Force -ErrorAction SilentlyContinue
+'{"ls":{"faisceau.essai":"ok","faisceau.tour":"1"},"db":{"bedref":"photo"}}' | Set-Content "$d\transfert.json" -Encoding utf8NoBOM
+$p = Start-Process $Exe -PassThru
+node installation/essai-fenetre.mjs dessin; if ($LASTEXITCODE) { $p | Stop-Process -Force; throw 'Dessin dans la fenêtre : échec' }
+$p.Refresh(); [U]::PostMessage($p.MainWindowHandle, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Start-Sleep 5
+if ($p.HasExited) { throw 'Faisceau s''est fermé sans proposer d''enregistrer.' }
+Photo 'fenetre-enregistrer.png'
+node installation/essai-fenetre.mjs question; if ($LASTEXITCODE) { $p | Stop-Process -Force; throw 'Question d''enregistrement : échec' }
+if (-not $p.WaitForExit(15000)) { $p.Kill(); throw 'Faisceau ne se ferme pas après l''enregistrement.' }
+$f = @(Get-ChildItem $projets -Filter *.faisceau); if ($f.Count -ne 1) { throw 'Le projet n''est pas dans Faisceau\Projets.' }
+Write-Host "Enregistrement à la fermeture : OK ($($f[0].Name), $($f[0].Length) octets)"
+Remove-Item $projets -Recurse -Force; Start-Sleep 3
 '{"ls":{"faisceau.essai":"ok","faisceau.tour":"1"},"db":{"bedref":"photo"}}' | Set-Content "$d\transfert.json" -Encoding utf8NoBOM
 $p = Start-Process $Exe -PassThru
 node installation/essai-fenetre.mjs travail; if ($LASTEXITCODE) { $p | Stop-Process -Force; throw 'Second lancement : échec' }
