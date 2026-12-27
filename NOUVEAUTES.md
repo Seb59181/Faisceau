@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 3.10
+
+- Découpe : un trait commun à deux contours (à 0,1 mm près) n'est plus coupé deux fois. Le nombre de passes réglé reste respecté. Sans effet sur les calques avec ponts, pointillés ou points.
+- Pendant un travail, le dessin est en pointillé et chaque trait devient plein après le passage de la tête.
+
 ## 3.9
 
 - Mode simulation : un laser virtuel pour essayer le cadrage et la gravure sans machine, avec la trace à l'écran, les trajets à vide en rouge et une vitesse de × 1 à × 100.

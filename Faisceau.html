@@ -580,7 +580,8 @@ function draw(){
  ctx.strokeStyle='#aeb5c0';ctx.lineWidth=2*px;ctx.strokeRect(0,0,S.bed.w,S.bed.h);
  // origine machine
  const oy=S.mach.origin==='bl'?S.bed.h:0;ctx.fillStyle='#2f6073';ctx.beginPath();ctx.arc(0,oy,5*px,0,7);ctx.fill();
- ctx.globalAlpha=PREVIEW?.25:SER.virt&&(SER.job||VIRT.burn>0)?.22:1; // simulation : le dessin pâlit, seule la trace gravée ressort
+ const progOn=PROG&&PROG.j===SER.job&&!PREVIEW;
+ ctx.globalAlpha=progOn?.07:PREVIEW?.25:SER.virt&&(SER.job||VIRT.burn>0)?.22:1; // simulation : le dessin pâlit, seule la trace gravée ressort
  for(const o of S.objs){const L=S.layers[o.layer];if(!L.show)continue;const col=PAL[o.layer];
   if(o.t==='img'){const c=prevCanvas(o);ctx.save();const a=(o.rot||0)*D2R;ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate(a);
    if(c){ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-o.w/2,-o.h/2,o.w,o.h)}ctx.strokeStyle=col;ctx.lineWidth=px;ctx.setLineDash([4*px,3*px]);ctx.strokeRect(-o.w/2,-o.h/2,o.w,o.h);ctx.setLineDash([]);ctx.restore();continue}
@@ -601,6 +602,7 @@ function draw(){
  // tête laser
  if(tileCfg().on&&!PREVIEW){const G=tileGrid();if(G){ctx.lineWidth=1.5*px;G.tiles.forEach((t,i)=>{ctx.strokeStyle=i===tileCfg().cur?'#2f6073':'rgba(47,96,115,.35)';ctx.setLineDash(i===tileCfg().cur?[]:[6*px,4*px]);ctx.strokeRect(t.x0,t.y0,t.x1-t.x0,t.y1-t.y0);ctx.fillStyle='#2f6073';ctx.font=`${12*px}px Archivo`;ctx.fillText(`Tuile ${i+1}`,t.x0+4*px,t.y0+14*px)});ctx.setLineDash([])}}
  drawTool(px);
+ if(progOn){const w=PROG.todo.width/PROG.res,h=PROG.todo.height/PROG.res;ctx.drawImage(PROG.todo,0,0,w,h);if(!SER.virt)ctx.drawImage(PROG.done,0,0,w,h)}
  if(SER.virt&&VIRT.cv){if(VIRT.trav)ctx.drawImage(VIRT.tv,0,0,VIRT.tv.width/PX,VIRT.tv.height/PX);ctx.drawImage(VIRT.cv,0,0,VIRT.cv.width/PX,VIRT.cv.height/PX)}
  if(SER.mpos){const[hx,hy]=m2w(SER.mpos[0],SER.mpos[1]);ctx.strokeStyle='#e0262b';ctx.lineWidth=1.5*px;ctx.beginPath();ctx.arc(hx,hy,6*px,0,7);ctx.moveTo(hx-11*px,hy);ctx.lineTo(hx+11*px,hy);ctx.moveTo(hx,hy-11*px);ctx.lineTo(hx,hy+11*px);ctx.stroke()}
  if(SNAPMARK){const px2=1/V.s;ctx.strokeStyle='#c0168f';ctx.lineWidth=1.5*px2;ctx.beginPath();ctx.arc(SNAPMARK[0],SNAPMARK[1],5*px2,0,7);ctx.moveTo(SNAPMARK[0]-8*px2,SNAPMARK[1]);ctx.lineTo(SNAPMARK[0]+8*px2,SNAPMARK[1]);ctx.moveTo(SNAPMARK[0],SNAPMARK[1]-8*px2);ctx.lineTo(SNAPMARK[0],SNAPMARK[1]+8*px2);ctx.stroke()}
@@ -1155,12 +1157,13 @@ function rotaryDialog(){const R=S.rot;modal('Rotatif',`<p class="muted" style="m
 function optimDialog(){const O=S.opt;modal('Réglages d\'optimisation',`
  ${field('Ordre de passage',`<select id="oo"><option value="layer" ${O.order==='layer'?'selected':''}>Par calque (ordre de la liste)</option><option value="priority" ${O.order==='priority'?'selected':''}>Par priorité de calque</option></select>`)}
   <label class="chk"><input type="checkbox" id="on" ${O.near!==false?'checked':''}> Finir chaque dessin avant de passer au voisin (moins de déplacements)</label>
+ <label class="chk"><input type="checkbox" id="od" ${O.dedup!==false?'checked':''}> Ne pas découper deux fois un trait commun (à 0,1 mm près)</label>
  <label class="chk"><input type="checkbox" id="oe" ${S.job.opt?'checked':''}> Graver (image, remplissage) avant de découper</label>
  <label class="chk"><input type="checkbox" id="oi" ${O.inner!==false?'checked':''}> Découper les formes intérieures d'abord</label>
  <label class="chk"><input type="checkbox" id="ob" ${O.bestStart!==false?'checked':''}> Choisir le meilleur point de départ et le sens</label>
  <label class="chk"><input type="checkbox" id="or" ${O.reduce!==false?'checked':''}> Réduire les déplacements à vide</label>
  <label class="chk"><input type="checkbox" id="oa" ${O.arcs!==false?'checked':''}> Arcs G2/G3 dans le G-code (courbes lisses, fichier plus léger)</label>`,
- [{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{Object.assign(S.opt,{near:$('#on').checked,order:$('#oo').value,inner:$('#oi').checked,bestStart:$('#ob').checked,reduce:$('#or').checked,arcs:$('#oa').checked});S.job.opt=$('#oe').checked;autosave();invalidateSim();renderSide()}}])}
+ [{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{Object.assign(S.opt,{near:$('#on').checked,dedup:$('#od').checked,order:$('#oo').value,inner:$('#oi').checked,bestStart:$('#ob').checked,reduce:$('#or').checked,arcs:$('#oa').checked});S.job.opt=$('#oe').checked;autosave();invalidateSim();renderSide()}}])}
 function macrosDialog(){const list=S.macros.map(m=>({...m}));
  const body=()=>list.map((m,i)=>`<div class="card" style="margin:0"><div style="display:flex;gap:6px"><input data-mn="${i}" value="${esc(m.n)}" placeholder="Nom"><button data-mdel="${i}" class="dan" type="button">✕</button></div><textarea data-mc="${i}" rows="2" placeholder="Une commande par ligne">${esc(m.c)}</textarea></div>`).join('')+'<button type="button" id="madd">+ Ajouter une macro</button>';
  modal('Macros',`<p class="muted" style="margin:0">Chaque macro devient un bouton dans l'onglet Laser.</p><div id="mlist" style="display:grid;gap:8px">${body()}</div>`,[{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{S.macros=list.filter(m=>m.n.trim()&&m.c.trim());autosave();renderSide()}}]);
@@ -1786,26 +1789,27 @@ function build(){
  else if(S.job.opt)pr.sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]);
  ids=pr.map(a=>a[0]);
  ZONES=all.filter(o=>o.t!=='img'&&S.layers[o.layer].mode==='line'&&isCut(S.layers[o.layer])).flatMap(o=>wpaths(o).filter(w=>w.c&&w.p.length>2).map(w=>bboxP(w.p)));
+ COV=new Map();
  const doLayer=(li,objs)=>{layerSets(S.layers[li]).forEach((L,si)=>{
    const mode=(L.dots&&L.mode==='line')||L.cpm?'M3':'M4';
    for(let p=0;p<L.passes;p++){ops.push({m:1,li,p,si,L});if(mode!==pm){ops.push({pm:mode});pm=mode}
     if(si===0||L.mode==='image')for(const o of objs.filter(o=>o.t==='img'))rasterImg(o,L,{speed:o.ov?.speed??L.speed,power:o.ov?.power??L.power,pass:p,np:L.passes},R,C);
     const groups=new Map();for(const o of objs){if(o.t==='img')continue;const P={speed:o.ov?.speed??L.speed,power:o.ov?.power??L.power,interval:o.ov?.interval??L.interval},k=P.speed+'|'+P.power+'|'+P.interval;(groups.get(k)||groups.set(k,{...P,objs:[]}).get(k)).objs.push(o)}
     for(const G of groups.values()){
-     if(L.mode==='line')lineJob(G.objs,L,G,R,C,pos);
+     if(L.mode==='line'){DEDUP=null;if(S.opt.dedup!==false&&isCut(L)&&!L.tabs&&!L.dots&&!L.perf){const k=[p,si,G.speed,G.power].join('|');DEDUP=COV.get(k)||COV.set(k,new Map()).get(k)}lineJob(G.objs,L,G,R,C,pos);DEDUP=null}
      else if(L.mode==='offset')offsetFillJob(G.objs,L,G,R,C,pos);
      else{const sets=L.fillGroup==='each'?G.objs.map(o=>[o]):[G.objs];for(const s of sets){fillJob(s,L,G,L.angle,R,C);if(L.cross)fillJob(s,L,G,L.angle+90,R,C)}}}}
    ops.push({m:2,li,L})})};
  /* blocs de calques qui peuvent s'enchaîner sur un même dessin : jamais une découpe avant une gravure, ni une pause, un réglage Z ou un changement d'air au milieu */
  const blocks=[],solo=L=>L.pauseB||L.zoff||(L.zstep&&L.passes>1);for(const li of ids){const L=S.layers[li],b=blocks.at(-1);if(b&&!solo(L)&&!b.solo&&b.cut===isCut(L)&&b.air===!!L.air)b.ids.push(li);else blocks.push({ids:[li],solo:solo(L),cut:isCut(L),air:!!L.air})}
- for(const b of blocks){const objs=all.filter(o=>b.ids.includes(o.layer)),run=cl=>{const st=[ops,cx,cy,pm],out=[],left=[...cl];ops=out;
+ for(const b of blocks){const objs=all.filter(o=>b.ids.includes(o.layer)),run=cl=>{const st=[ops,cx,cy,pm],cv0=COV,out=[],left=[...cl];ops=out;COV=covCopy();
    while(left.length){const pool=left.some(c=>!c.last)?left.filter(c=>!c.last):left;let q=pool[0],bd=1e18;if(pool.length>1)for(const c of pool){const dx=Math.max(c.x0-cx,0,cx-c.x1),dy=Math.max(c.y0-cy,0,cy-c.y1),d=dx*dx+dy*dy+1e-3*((c.x0+c.x1)/2-cx)**2+1e-3*((c.y0+c.y1)/2-cy)**2;if(d<bd){bd=d;q=c}}left.splice(left.indexOf(q),1);for(const li of b.ids){const o=q.objs.filter(o=>o.layer===li);if(o.length)doLayer(li,o)}}
-   const r={ops:out,cx,cy,pm};[ops,cx,cy,pm]=st;return r};
+   const r={ops:out,cx,cy,pm,cov:COV};[ops,cx,cy,pm]=st;COV=cv0;return r};
   const one=[{objs}];let best=null;
   if(b.solo||S.opt.near===false||objs.length<2)best=run(one);
   else{const img=objs.some(o=>o.t==='img'),L=[],seen=new Set();for(const[g,l]of[[0,0],[0,1],[4,0],[4,1]]){const c=jobClusters(objs,g,l),k=c.map(q=>q.objs.map(o=>o.id).join()).sort().join('|');if(c.length>1&&!seen.has(k)){seen.add(k);L.push(c)}}
    const small=L.filter(c=>c.length<=300);if(!L.length)best=run(one);else if(!small.length)best=run(L.at(-1));else{const t0=performance.now(),T=r=>estTime([{r:1,x:cx,y:cy},...r.ops]);best=run(small[0]);let t=T(best);if(!img)for(const c of[...small.slice(1),one]){if(performance.now()-t0>1200)break;const r=run(c),q=T(r);if(q<t*.97){t=q;best=r}}}}
-  for(const o of best.ops)ops.push(o);cx=best.cx;cy=best.cy;pm=best.pm}
+  for(const o of best.ops)ops.push(o);cx=best.cx;cy=best.cy;pm=best.pm;COV=best.cov}
  return ops}
 function bboxP(p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return{x0,y0,x1,y1}}
 /* zones = contours fermés des calques de découpe : une pièce commencée est finie avant d'aller ailleurs */
@@ -1815,7 +1819,7 @@ function orderPaths(paths,pos,cb){
  /* un tracé n'est libre qu'une fois faits ceux qu'il contient ; parmi les libres, le plus proche : on finit un dessin avant de passer à sa copie */
  for(const a of paths){a.n=0;a.up=[];a.b=a.b||bboxP(a.p);a.z=zoneOf(a.b)}
  let zone=null;
- if(S.opt.inner!==false)for(const a of paths)for(const b of paths)if(a!==b&&b.c&&b.b.x0<=a.b.x0&&b.b.y0<=a.b.y0&&b.b.x1>=a.b.x1&&b.b.y1>=a.b.y1&&(b.b.x1-b.b.x0)*(b.b.y1-b.b.y0)>(a.b.x1-a.b.x0)*(a.b.y1-a.b.y0)){b.n++;a.up.push(b)}
+ if(S.opt.inner!==false)for(const a of paths)for(const b of paths)if(a!==b&&(b.c||b.cont)&&b.b.x0<=a.b.x0&&b.b.y0<=a.b.y0&&b.b.x1>=a.b.x1&&b.b.y1>=a.b.y1&&(b.b.x1-b.b.x0)*(b.b.y1-b.b.y0)>(a.b.x1-a.b.x0)*(a.b.y1-a.b.y0)){b.n++;a.up.push(b)}
  const best=S.opt.bestStart!==false,near=S.opt.reduce!==false,free=paths.filter(p=>!p.n);let left=paths.length;
  if(!near)free.length=0,free.push(...paths.map((p,i)=>[p,i]).sort((x,y)=>y[0].up.length-x[0].up.length||x[1]-y[1]).map(x=>x[0]));
   while(left-->0&&free.length){const same=near&&zone?free.filter(p=>p.z===zone):[],rest=same.length?same:free;let bi=0,bk=0,rev=false;
@@ -1826,7 +1830,9 @@ function orderPaths(paths,pos,cb){
 function lineJob(objs,L,P,R,C,pos){
  const paths=[];
  for(const o of objs){let ws=wpaths(o).filter(w=>w.p.length>1);if(L.kerf){const cl=ws.filter(w=>w.c);if(cl.length)ws=[...offsetPaths(cl,L.kerf),...ws.filter(w=>!w.c)]}paths.push(...ws.map(w=>({c:w.c,p:w.p})))}
- orderPaths(paths,pos,(pts,closed)=>cutPath(pts,closed,L,P,R,C))}
+ let todo=paths;if(DEDUP)todo=dedupPaths(paths,DEDUP);
+ const Ls=todo.some(q=>q.split)?{...L,leadIn:0,leadOut:0}:L;
+ orderPaths(todo,pos,(pts,closed)=>cutPath(pts,closed,Ls,P,R,C))}
 function cutPath(pts,closed,L,P,R,C){
  const s=P.power,f=P.speed;let tot0=0;
  if(closed)pts=[...pts,pts[0]];
@@ -1967,7 +1973,7 @@ function onLine(l){
  if(l.startsWith('ALARM'))log(l+' — '+(GALM[+l.split(':')[1]]||'alarme')+' · utilise « Déverrouiller » ou « Origine machine »','err');else log(l)}
 function parseStatus(l){const p=l.slice(1,-1).split('|'),prev=SER.state;SER.state=p[0];if(SER.job){if(/^Hold/.test(SER.state)&&!SER.job.holdAt)SER.job.holdAt=Date.now();if(!/^Hold/.test(SER.state)&&SER.job.holdAt){SER.job.holdT+=Date.now()-SER.job.holdAt;SER.job.holdAt=0}}if(prev!==SER.state&&/^Hold/.test(SER.state)&&!SER.userPause)onHold();if(prev!==SER.state&&/^Hold/.test(SER.state)&&!/^Hold/.test(prev||'')&&AIR.on)haAir(false);if(!/^Hold/.test(SER.state))SER.userPause=false;let mp=null,wp=null;for(const f of p.slice(1)){const[k,v]=f.split(':');if(!v)continue;const a=v.split(',').map(Number);if(k==='MPos')mp=a;if(k==='WPos')wp=a;if(k==='WCO')SER.wco=a}
  if(mp){SER.mpos=mp;SER.wpos=mp.map((x,i)=>x-(SER.wco[i]||0))}else if(wp){SER.wpos=wp;SER.mpos=wp.map((x,i)=>x+(SER.wco[i]||0))}
- const m=$('#mpos');if(m)m.textContent=SER.wpos?`X ${SER.wpos[0].toFixed(2)} Y ${SER.wpos[1].toFixed(2)}`:'';const pl=document.querySelector('.pill.ok');if(pl)pl.textContent=SER.state;req()}
+ progUpdate();const m=$('#mpos');if(m)m.textContent=SER.wpos?`X ${SER.wpos[0].toFixed(2)} Y ${SER.wpos[1].toFixed(2)}`:'';const pl=document.querySelector('.pill.ok');if(pl)pl.textContent=SER.state;req()}
 let wq=Promise.resolve();
 function wr(s){if(!SER.writer)return;ringTx(s);wq=wq.then(()=>SER.writer.write(enc.encode(s))).catch(e=>log('Écriture impossible : '+e.message,'err'))}
 function rt(c){if(!SER.writer){toast('Laser non connecté');return}if(c==='~'&&AIR.gate&&!AIR.on&&!/^Hold/.test(SER.state)){airRetry();return}if(c==='~'&&SER.job&&AIR.want&&!AIR.on&&!SER.virt&&airCfg().air){if(AIR.wait)return;log('Air assist rallumé avant la reprise…');AIR.wait=1;haAir(true).then(ok=>{if(!AIR.wait)return;if(!ok&&airCfg().airPause){AIR.wait=0;return}AIR.wait=setTimeout(()=>{AIR.wait=0;wr('~');log('Reprise')},airWait()*1000)});return}wr(c);if(c==='!')log('Pause');if(c==='~')log('Reprise')}
@@ -2012,11 +2018,11 @@ function startStream(lines,from,meta){if(SER.virt&&!from)virtLayers();let send=l
  if(from>0){const r=resumePre(lines,from);send=[...r.pre,...lines.slice(from)];preN=r.pre.length;}
  const plq=!SER.virt&&!!(PLQ&&plqLeft()>0&&(from>0?LASTJOB&&LASTJOB.plq:meta&&meta.plq));soundReady();SER.job={plq,vt0:VIRT.t,w:lineWeights(send),k0:S.mach.timeK||1,total:send.length,acked:0,t0:Date.now(),from,preN,est:meta&&meta.est||0,burn:meta&&meta.burn||0,layers:meta&&meta.layers||[],pauses:meta&&meta.pauses||[],pi:0,holdT:0,holdAt:0,name:meta&&meta.name||'travail'};haEvent('debut',`${SER.job.name} démarré`);
  if(!SER.virt){const same=LASTJOB&&LASTJOB.lines===lines;LASTJOB={plq,name:SER.job.name,n:lines.length,at:from,lines,t:same?LASTJOB.t:Date.now(),cur:lines.slice(0,12).some(l=>/^G92 X0/i.test(l)),layers:SER.job.layers,est:from&&same?LASTJOB.est:SER.job.est,burn:from&&same?LASTJOB.burn:SER.job.burn};saveLast();if(!same)keepLines(lines,LASTJOB.t)}
- if(!SER.virt)watchJob();jobBar();log(from?`Reprise à la ligne ${from} : ${send.length} lignes…`:`Envoi de ${send.length} lignes…`);SER.q.push(...send);pump();renderSide()}
+ progStart(SER.job,lines,meta&&meta.xf||(from&&!tileCfg().on?machXf():null));if(!SER.virt)watchJob();jobBar();log(from?`Reprise à la ligne ${from} : ${send.length} lignes…`:`Envoi de ${send.length} lignes…`);SER.q.push(...send);pump();renderSide()}
 function jobLine(){const j=SER.job;return j?j.from+Math.max(0,j.acked-j.preN):0}
 function runJob(ok){if(!SER.writer)return;if(SER.base){toast('Retour à la position de base déjà en cours');return}if(!jobObjs().length){toast('Rien à graver');return}if(ok!==true&&S.job.chk!==false){checkDialog(()=>runJob(true));return}soundReady();frameStop();if(plqStart())launchJob()}
 function launchJob(){const plq=PLQRUN&&!!PLQ&&plqLeft()>0,g=gcode(),lines=gLines(g.text),est=estTime(g.ops),burn=burnTime(g.ops),layers=[...new Set(g.ops.filter(o=>o.m===1).map(o=>o.L.name))],pauses=g.ops.filter(o=>o.m===1&&o.p===0&&o.si===0&&o.L.pauseB).map(o=>'avant « '+o.L.name+' »');
- confirmRun(lines,()=>goBase(lines,()=>startStream(lines,0,{est,burn,layers,pauses,plq,name:(PNAME||'travail Faisceau')+(plq?` (plaque ${PLQ.done+1}/${PLQ.total})`:'')})))}
+ confirmRun(lines,()=>goBase(lines,()=>startStream(lines,0,{est,burn,layers,pauses,plq,xf:tileCfg().on?null:machXf(),name:(PNAME||'travail Faisceau')+(plq?` (plaque ${PLQ.done+1}/${PLQ.total})`:'')})))}
 function stopJob(){if(!SER.writer)return;watchStop();const at=jobLine();wr('\x18');airEnd();if(SER.base){SER.inflight=[];SER.used=0;baseEnd('arrêt demandé');return}if(SER.job){recordJob(false);haEvent('arret',`${SER.job.name} arrêté à ${Math.round(SER.job.acked/SER.job.total*100)} %`)}if(SER.job&&LASTJOB&&!SER.virt){LASTJOB.at=Math.max(0,at-25);saveLast()}SER.q=[];SER.inflight=[];SER.used=0;SER.job=null;log(`Arrêt d'urgence (réinitialisation GRBL) · reprise possible vers la ligne ${LASTJOB?LASTJOB.at:0}`,'err');renderSide()}
 function jobDone(){watchStop();airEnd();const j=SER.job;const dt=jobEl(j);log(`Travail terminé en ${fmtT(dt)}`);
  if(SER.virt){alertEvent('fin',`${j.name} terminé (simulation)`);SER.job=null;endDialog(j,dt);$('#dlg h2').textContent='Simulation terminée';renderSide();virtPanel();return}recordJob(true);haEvent('fin',`${j.name} terminé en ${fmtT(dt)}`);
@@ -2999,7 +3005,7 @@ function importFai(d,fname){if(!d||d.format!=='faisceau-sauvegarde')throw new Er
 }
 
 /* ================= v3 : version, stockage, matériaux par calque, contrôle, imbrication, stock ================= */
-const APP_VERSION='3.9';
+const APP_VERSION='3.10';
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('faisceau',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}};
@@ -4025,7 +4031,7 @@ function shareOpen(raw){const d=shareClean(raw),used=[...new Set(d.objs.map(o=>o
  const c=$('#soV'),x=c.getContext('2d'),k=Math.min((c.width-20)/(b.x1-b.x0||1),(c.height-20)/(b.y1-b.y0||1));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,c.width/2-(b.x0+b.x1)/2*k,c.height/2-(b.y0+b.y1)/2*k);for(const o of d.objs)try{if(o.t==='img'){x.fillStyle='#ddd';x.fillRect(o.x,o.y,o.w,o.h);continue}const P=p2d(wpaths(o));if(d.layers[o.layer].mode==='line'){x.strokeStyle=PAL[o.layer];x.lineWidth=1.2/k;x.stroke(P)}else{x.fillStyle=PAL[o.layer];x.fill(P,'evenodd')}}catch(e){}}
 
 /* ----- guide, aide et recherche de la 3.6 ----- */
-{const at=GUIDE.findIndex(g=>g.id==='trouble');GUIDE.splice(at,0,{id:'virt',t:'Mode simulation (sans laser)',h:`<ul><li>Onglet Laser › <b>Simuler sans laser</b> (ou Outils laser › Mode simulation). Faisceau se branche sur un laser virtuel : cadrage, Démarrer, Pause, Arrêt, chrono et sonnerie fonctionnent comme avec la machine.</li><li>La tête grave à l'écran. Les <b>trajets à vide</b> sont en rouge : pratique pour repérer les détours. La vitesse va de × 1 à × 100.</li><li>Rien n'est envoyé au vrai matériel ni enregistré dans l'historique, l'entretien, le bilan ou les séries de plaques. La prise d'air et Home Assistant ne sont pas touchés.</li></ul>`});GUIDE.splice(at+1,0,{id:'v36',t:'Séries de plaques, bilan, partage',h:`<ul><li><b>Plaques identiques</b> (onglet Laser) : indique le nombre de plaques, puis Démarrer. À la fin de chacune, Faisceau affiche combien il en reste et attend que tu aies posé la suivante. Plaque ratée : « Refaire la dernière ». Le compte est gardé si tu fermes Faisceau.</li>
+{const at=GUIDE.findIndex(g=>g.id==='trouble');GUIDE.splice(at,0,{id:'virt',t:'Mode simulation (sans laser)',h:`<ul><li>Onglet Laser › <b>Simuler sans laser</b> (ou Outils laser › Mode simulation). Faisceau se branche sur un laser virtuel : cadrage, Démarrer, Pause, Arrêt, chrono et sonnerie fonctionnent comme avec la machine.</li><li>Pendant un travail (simulé ou réel), le dessin est en <b>pointillé</b> ; chaque trait devient plein après le passage de la tête.</li><li>En découpe, un trait commun à deux contours n'est coupé qu'une fois (réglable dans Optimisation).</li><li>La tête grave à l'écran. Les <b>trajets à vide</b> sont en rouge : pratique pour repérer les détours. La vitesse va de × 1 à × 100.</li><li>Rien n'est envoyé au vrai matériel ni enregistré dans l'historique, l'entretien, le bilan ou les séries de plaques. La prise d'air et Home Assistant ne sont pas touchés.</li></ul>`});GUIDE.splice(at+1,0,{id:'v36',t:'Séries de plaques, bilan, partage',h:`<ul><li><b>Plaques identiques</b> (onglet Laser) : indique le nombre de plaques, puis Démarrer. À la fin de chacune, Faisceau affiche combien il en reste et attend que tu aies posé la suivante. Plaque ratée : « Refaire la dernière ». Le compte est gardé si tu fermes Faisceau.</li>
 <li><b>Bilan après travail</b> : dis si c'est parfait, trop brûlé ou pas traversé. Faisceau corrige le calque et le tableau des matériaux d'un petit pas. Un réglage jugé « Parfait » n'est plus redemandé, sauf si tu changes la vitesse, la puissance, les passages, l'intervalle, l'air ou le matériau du calque. Se coupe complètement dans Outils laser › Bilan du dernier travail.</li>
 <li><b>Fiche produit</b> (Outils laser) : une page A4 avec image, dimensions, matière et prix, à imprimer ou à envoyer.</li>
 <li><b>Partager ce projet</b> (Outils laser) : un fichier .faisceau avec le dessin, les réglages et tes conseils. Tes tarifs et ton historique n'y sont pas.</li></ul>`},{id:'v36b',t:'Lanterne, vitrail, mandala, croquis, maison',h:`<ul><li><b>Lanterne ou photophore</b> (Générateurs) : 4 à 8 côtés, six motifs, aperçu éclairé à faire tourner. Bougie LED uniquement.</li>
@@ -4291,6 +4297,59 @@ function virtPanel(){
  VIRT.el.querySelector('#vsI').innerHTML=`gravé <b>${(VIRT.burn/1000).toFixed(2)} m</b> · à vide <b>${(VIRT.vide/1000).toFixed(2)} m</b>`}
 async function virtStart(){if(SER.port){toast(SER.virt?'La simulation est déjà active':'Déconnecte d\'abord le laser');return}if(SER.job||SER.base)return;VIRT.on=true;virtLayers();TAB='laser';await serConnect();virtPanel();if(SER.virt)toast('Simulation : démarre un travail comme avec la machine')}
 async function virtStop(){if(SER.job)stopJob();await serDisconnect();virtPanel();req()}
+/* ================= v3.10 : un trait commun n'est découpé qu'une fois ================= */
+let COV=new Map(),DEDUP=null; // DEDUP = segments déjà découpés (même passe, mêmes réglages)
+const covCopy=()=>new Map([...COV].map(([k,g])=>[k,new Map([...g].map(([c,a])=>[c,a.slice()]))]));
+function dedupPaths(paths,G){const tol=.1,cell=5,out=[];
+ const cells=(a,b,cb)=>{for(let i=Math.floor((Math.min(a[0],b[0])-tol)/cell);i<=Math.floor((Math.max(a[0],b[0])+tol)/cell);i++)for(let j=Math.floor((Math.min(a[1],b[1])-tol)/cell);j<=Math.floor((Math.max(a[1],b[1])+tol)/cell);j++)cb(i+','+j)};
+ for(const w of paths){const pts=w.c?[...w.p,w.p[0]]:w.p,pieces=[];let cur=null,cut=false;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<1e-6)continue;const ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,iv=[],seen=new Set();
+   cells(a,b,k=>{for(const s of G.get(k)||[]){if(seen.has(s))continue;seen.add(s);const[c,d]=s,tc=(c[0]-a[0])*ux+(c[1]-a[1])*uy,td=(d[0]-a[0])*ux+(d[1]-a[1])*uy,sl=Math.hypot(d[0]-c[0],d[1]-c[1]);
+     if(Math.abs((d[0]-c[0])*uy-(d[1]-c[1])*ux)>.2*sl)continue;const lo=Math.max(0,Math.min(tc,td)),hi=Math.min(l,Math.max(tc,td));if(hi-lo<=1e-6)continue;
+     const off=t=>{const q=(t-tc)/(td-tc),x=c[0]+(d[0]-c[0])*q-a[0],y=c[1]+(d[1]-c[1])*q-a[1];return Math.abs(x*uy-y*ux)};if(off(lo)<=tol+1e-9&&off(hi)<=tol+1e-9)iv.push([lo,hi])}});
+   iv.sort((p,q)=>p[0]-q[0]);const M=[];for(const v of iv){const m=M.at(-1);if(m&&v[0]<=m[1]+.15)m[1]=Math.max(m[1],v[1]);else M.push([...v])}
+   const R=M.filter(m=>m[1]-m[0]>=Math.min(.3,.8*l));
+   const keep=[];let t=0;for(const[lo,hi]of R){if(lo-t>.15)keep.push([t,lo]);t=hi}if(!R.length)keep.push([0,l]);else if(l-t>.15)keep.push([t,l]);
+   if(R.length)cut=true;
+   for(const[lo,hi]of keep){const p=lo<1e-9?a:[a[0]+ux*lo,a[1]+uy*lo],q=hi>l-1e-9?b:[a[0]+ux*hi,a[1]+uy*hi];
+    if(cur&&Math.hypot(cur.at(-1)[0]-p[0],cur.at(-1)[1]-p[1])<1e-6)cur.push(q);else pieces.push(cur=[p,q]);
+    const s=[p,q];cells(p,q,k=>{(G.get(k)||G.set(k,[]).get(k)).push(s)})}
+   if(!keep.length||keep.at(-1)[1]<l-1e-9)cur=null}
+  if(!cut){out.push(w);continue}
+  if(w.c&&pieces.length>1){const f=pieces[0],z=pieces.at(-1);if(Math.hypot(z.at(-1)[0]-f[0][0],z.at(-1)[1]-f[0][1])<1e-6){pieces[0]=[...z,...f.slice(1)];pieces.pop()}}
+  /* les morceaux gardent l'emprise du contour d'origine : l'intérieur reste découpé avant */
+  const bb=w.c?bboxP(w.p):null;for(const p of pieces)out.push(w.c?{c:false,cont:true,b:bb,split:true,p}:{c:false,split:true,p})}
+ return out}
+
+/* ================= v3.10 : avancement à l'écran, pointillés puis trait plein ================= */
+let PROG=null;
+function progParse(lines){const segs=[];let x=0,y=0,g=0,s=0,abs=true,on=false;
+ for(let i=0;i<lines.length;i++){const u=lines[i].toUpperCase(),num=k=>{const m=new RegExp(k+'(-?[\\d.]+)').exec(u);return m?+m[1]:null};
+  if(u[0]==='$')continue;if(/G91(?!\.)/.test(u))abs=false;if(/G90(?!\.)/.test(u))abs=true;if(/\bM[34]\b/.test(u))on=true;if(/\bM5\b/.test(u))on=false;const S_=num('S');if(S_!=null)s=S_;
+  if(/G92|G10|G53/.test(u)){if(/G92(?!\.)/.test(u)){const X=num('X'),Y=num('Y');if(X!=null)x=X;if(Y!=null)y=Y}continue}
+  const m=/G0?([0-3])(?![\d.])/.exec(u);if(m)g=+m[1];const X=num('X'),Y=num('Y');if(X==null&&Y==null)continue;
+  const nx=X==null?x:abs?X:x+X,ny=Y==null?y:abs?Y:y+Y;
+  if(g&&on&&s>0){let p=[[x,y],[nx,ny]];
+   if(g>1){const cx=x+(num('I')||0),cy=y+(num('J')||0),r=Math.hypot(x-cx,y-cy);let a0=Math.atan2(y-cy,x-cx),d=Math.atan2(ny-cy,nx-cx)-a0;if(g===3&&d<=1e-9)d+=2*Math.PI;if(g===2&&d>=-1e-9)d-=2*Math.PI;const n=Math.max(4,Math.ceil(Math.abs(d)*r));p=[];for(let k=0;k<=n;k++)p.push([cx+r*Math.cos(a0+d*k/n),cy+r*Math.sin(a0+d*k/n)])}
+   for(let k=1;k<p.length;k++)segs.push({i,a:p[k-1],b:p[k]})}
+  x=nx;y=ny}
+ return segs}
+function progStart(j,lines,xf){PROG=null;const segs=progParse(lines);if(!segs.length)return;
+ /* repère du G-code vers le repère du dessin */
+ let inv=(x,y)=>m2w(x,y);if(xf){const o=xf(0,0),kx=xf(1,0)[0]-o[0],ky=xf(0,1)[1]-o[1];if(kx&&ky)inv=(x,y)=>[(x-o[0])/kx,(y-o[1])/ky]}
+ const res=Math.min(5,4096/Math.max(S.bed.w,S.bed.h)),mk=()=>{const c=document.createElement('canvas');c.width=Math.ceil(S.bed.w*res);c.height=Math.ceil(S.bed.h*res);const x=c.getContext('2d');x.scale(res,res);return c};
+ PROG={j,segs,inv,res,n:0,todo:mk(),done:mk()};
+ const x=PROG.todo.getContext('2d');x.strokeStyle='#4d8ba3';x.lineWidth=.5;x.setLineDash([2,1.7]);x.beginPath();let last=null;
+ for(const q of segs){const a=inv(...q.a),b=inv(...q.b);if(!last||Math.abs(a[0]-last[0])>1e-3||Math.abs(a[1]-last[1])>1e-3)x.moveTo(...a);x.lineTo(...b);last=b}x.stroke();
+ if(j.from)progTo(segs.findIndex(q=>q.i>=j.from))}
+function progInk(a,b){const x=PROG.done.getContext('2d'),p=PROG.inv(...a),q=PROG.inv(...b);x.strokeStyle='#10303f';x.lineWidth=.75;x.lineCap='round';x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()}
+function progTo(k){if(k<0)k=PROG.segs.length;for(;PROG.n<k;PROG.n++)progInk(PROG.segs[PROG.n].a,PROG.segs[PROG.n].b)}
+/* « ok » veut dire ligne reçue, pas encore gravée : la position de la tête dit où on en est vraiment */
+function progUpdate(){const P=PROG;if(!P||P.j!==SER.job||!SER.wpos)return;const hi=jobLine(),S_=P.segs;
+ let lo=P.n;while(lo<S_.length&&S_[lo].i<hi-40)lo++;progTo(lo);
+ const[hx,hy]=SER.wpos;let best=-1,bd=.6,bt=0;
+ for(let k=P.n;k<S_.length&&S_[k].i<=hi;k++){const{a,b}=S_[k],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=l2?clamp(((hx-a[0])*dx+(hy-a[1])*dy)/l2,0,1):0,d=Math.hypot(a[0]+dx*t-hx,a[1]+dy*t-hy);if(d<bd-.02){bd=d;best=k;bt=t}}
+ if(best>=0){progTo(best);const{a,b}=S_[best];progInk(a,[a[0]+(b[0]-a[0])*bt,a[1]+(b[1]-a[1])*bt])}}
 /* ================= démarrage ================= */
 {const q=document.querySelector('.sp-v');if(q)q.textContent='Version '+APP_VERSION}
 if(!S.objs.length){ // projet d'exemple
