@@ -285,7 +285,7 @@ const maxFile = 80 << 20
 
 func accepted(name string) bool {
 	switch strings.ToLower(filepath.Ext(name)) {
-	case ".dxf", ".svg", ".stl", ".pdf", ".ai", ".plt", ".hpgl", ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".faisceau", ".fai":
+	case ".dxf", ".svg", ".stl", ".pdf", ".ai", ".plt", ".hpgl", ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".faisceau", ".fai", ".lbrn2", ".lbrn":
 		return true
 	}
 	return false

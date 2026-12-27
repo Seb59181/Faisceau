@@ -44,7 +44,11 @@ func driveDirs() []string {
 func syncPlaces() []choice {
 	c := []choice{}
 	for _, d := range driveDirs() {
-		c = append(c, choice{"Google Drive", filepath.Join(d, syncName)})
+		p := filepath.Join(d, syncName) // emplacement d'avant la 3.12
+		if _, err := os.Stat(p); err != nil {
+			p = filepath.Join(d, "Faisceau", syncName)
+		}
+		c = append(c, choice{"Google Drive", p})
 	}
 	for _, v := range []string{"OneDriveConsumer", "OneDrive", "OneDriveCommercial"} {
 		if d := os.Getenv(v); d != "" {
@@ -76,6 +80,11 @@ func setSync(p string) error {
 		}
 		if !strings.EqualFold(filepath.Ext(p), ".json") {
 			p += ".json"
+		}
+		for _, d := range driveDirs() {
+			if filepath.Dir(p) == filepath.Join(d, "Faisceau") {
+				os.MkdirAll(filepath.Dir(p), 0o755)
+			}
 		}
 		if fi, err := os.Stat(filepath.Dir(p)); err != nil || !fi.IsDir() {
 			return errors.New("ce dossier n'existe pas")

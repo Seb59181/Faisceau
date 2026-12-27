@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 3.12
+
+- Nouvelle mise en page : barre d'actions en haut, position et taille au-dessus du plateau, outils groupés à gauche, laser toujours visible.
+- Calques : vitesse, puissance et passes dans la liste, interrupteurs impression, affichage et air assist, ordre par glisser, couleur au choix. Les valeurs sont ramenées aux limites de la machine.
+- Nouveaux outils : ciseaux, ponts posés d'un clic, angle arrondi, miroir selon une ligne, même largeur ou hauteur, pièces collées côte à côte, zoom sur la sélection.
+- Ouverture des fichiers .lbrn2 et .lbrn : dessin, calques et réglages, avec un résumé de ce qui est repris.
+- Google Drive au choix : un interrupteur pour les dessins, un autre pour les paramètres et le tableau des matériaux. Aperçus et 10 dernières versions de chaque dessin.
+
 ## 3.11
 
 - Faisceau a sa propre fenêtre, sans Edge ni Chrome. Les projets et réglages sont transférés au premier lancement.
