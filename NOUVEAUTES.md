@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 3.14
+
+- Courbes à poignées : nouvel outil Courbe, et « Rendre courbe » pour convertir un tracé ou un texte. L'outil Nœuds ajoute, retire et règle les poignées.
+- Tourner, redimensionner ou aligner par points, avec la valeur tapée au clavier (RO, EC, AL).
+- Déformer : grille de 9 points, arc, bombé, pincé, perspective.
+- Départ et sens du trait au choix, contour par contour.
+- Copie le long d'un tracé, contour élastique, groupement automatique des pièces avec leur contenu.
+- Clic droit : plaquer une pièce contre sa voisine ou le bord de la planche, coller sur place.
+- Lignes d'alignement pendant le dessin.
+- Encoches adaptées à l'épaisseur réelle de la planche, avec aperçu ; les dimensions extérieures ne changent pas.
+- Centre d'un objet rond à partir de trois points de son bord.
+- Contours de texte plus lisses, sans escaliers sur les grandes lettres.
+
 ## 3.13
 
 - Dessin précis au clavier : longueur, angle, largeur, hauteur et rayon se tapent pendant le tracé. Coordonnées absolues, relatives et polaires.
