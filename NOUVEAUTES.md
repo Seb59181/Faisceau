@@ -1,5 +1,9 @@
 # Nouveautés
 
+## 3.8.3
+
+- Trajets : quand un seul objet contient plusieurs copies (import DXF ou SVG), chaque copie est finie avant de passer à la suivante. Les contours de découpe servent de repères : une pièce commencée est terminée.
+
 ## 3.8.2
 
 - Mises à jour : Faisceau vérifie à chaque ouverture, même s'il tournait déjà en arrière-plan, réessaie si Internet tarde, puis installe et redémarre tout seul. Jamais pendant une gravure.

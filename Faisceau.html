@@ -1783,6 +1783,7 @@ function build(){
  if(S.opt.order==='priority')pr.sort((a,b)=>(S.layers[a[0]].prio||0)-(S.layers[b[0]].prio||0)||a[1]-b[1]);
  else if(S.job.opt)pr.sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]);
  ids=pr.map(a=>a[0]);
+ ZONES=all.filter(o=>o.t!=='img'&&S.layers[o.layer].mode==='line'&&isCut(S.layers[o.layer])).flatMap(o=>wpaths(o).filter(w=>w.c&&w.p.length>2).map(w=>bboxP(w.p)));
  const doLayer=(li,objs)=>{layerSets(S.layers[li]).forEach((L,si)=>{
    const mode=(L.dots&&L.mode==='line')||L.cpm?'M3':'M4';
    for(let p=0;p<L.passes;p++){ops.push({m:1,li,p,si,L});if(mode!==pm){ops.push({pm:mode});pm=mode}
@@ -1805,16 +1806,21 @@ function build(){
   for(const o of best.ops)ops.push(o);cx=best.cx;cy=best.cy;pm=best.pm}
  return ops}
 function bboxP(p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return{x0,y0,x1,y1}}
+/* zones = contours fermés des calques de découpe : une pièce commencée est finie avant d'aller ailleurs */
+let ZONES=[];
+const zoneOf=b=>{let z=null,best=1e18;const a=(b.x1-b.x0)*(b.y1-b.y0);for(const q of ZONES){const m=(q.x1-q.x0)*(q.y1-q.y0);if(m<best&&m>a*1.02+.5&&q.x0<=b.x0+.05&&q.y0<=b.y0+.05&&q.x1>=b.x1-.05&&q.y1>=b.y1-.05){best=m;z=q}}return z};
 function orderPaths(paths,pos,cb){
- for(const a of paths){a.d=0;a.b=a.b||bboxP(a.p)}
- if(S.opt.inner!==false)for(const a of paths)for(const b of paths)if(a!==b&&b.c&&b.b.x0<=a.b.x0&&b.b.y0<=a.b.y0&&b.b.x1>=a.b.x1&&b.b.y1>=a.b.y1&&(b.b.x1-b.b.x0)*(b.b.y1-b.b.y0)>(a.b.x1-a.b.x0)*(a.b.y1-a.b.y0))a.d++;
- const depths=[...new Set(paths.map(p=>p.d))].sort((a,b)=>b-a),best=S.opt.bestStart!==false,near=S.opt.reduce!==false;
- for(const d of depths){const rest=paths.filter(p=>p.d===d);
-  while(rest.length){let bi=0,bk=0,rev=false;
+ /* un tracé n'est libre qu'une fois faits ceux qu'il contient ; parmi les libres, le plus proche : on finit un dessin avant de passer à sa copie */
+ for(const a of paths){a.n=0;a.up=[];a.b=a.b||bboxP(a.p);a.z=zoneOf(a.b)}
+ let zone=null;
+ if(S.opt.inner!==false)for(const a of paths)for(const b of paths)if(a!==b&&b.c&&b.b.x0<=a.b.x0&&b.b.y0<=a.b.y0&&b.b.x1>=a.b.x1&&b.b.y1>=a.b.y1&&(b.b.x1-b.b.x0)*(b.b.y1-b.b.y0)>(a.b.x1-a.b.x0)*(a.b.y1-a.b.y0)){b.n++;a.up.push(b)}
+ const best=S.opt.bestStart!==false,near=S.opt.reduce!==false,free=paths.filter(p=>!p.n);let left=paths.length;
+ if(!near)free.length=0,free.push(...paths.map((p,i)=>[p,i]).sort((x,y)=>y[0].up.length-x[0].up.length||x[1]-y[1]).map(x=>x[0]));
+  while(left-->0&&free.length){const same=near&&zone?free.filter(p=>p.z===zone):[],rest=same.length?same:free;let bi=0,bk=0,rev=false;
    if(near){const[px,py]=pos();let bd=1e18;
     rest.forEach((p,i)=>{if(p.c&&best){p.p.forEach((q,k)=>{const dd=(q[0]-px)**2+(q[1]-py)**2;if(dd<bd){bd=dd;bi=i;bk=k;rev=false}})}
      else{const a=(p.p[0][0]-px)**2+(p.p[0][1]-py)**2;if(a<bd){bd=a;bi=i;rev=false;bk=0}if(best&&!p.c){const b=(p.p.at(-1)[0]-px)**2+(p.p.at(-1)[1]-py)**2;if(b<bd){bd=b;bi=i;rev=true;bk=0}}}})}
-   const p=rest.splice(bi,1)[0];cb(p.c?[...p.p.slice(bk),...p.p.slice(0,bk)]:rev?[...p.p].reverse():p.p,!!p.c)}}}
+   const p=rest.splice(bi,1)[0];if(rest!==free)free.splice(free.indexOf(p),1);zone=p.z;cb(p.c?[...p.p.slice(bk),...p.p.slice(0,bk)]:rev?[...p.p].reverse():p.p,!!p.c);if(near)for(const u of p.up)if(!--u.n)free.push(u)}}
 function lineJob(objs,L,P,R,C,pos){
  const paths=[];
  for(const o of objs){let ws=wpaths(o).filter(w=>w.p.length>1);if(L.kerf){const cl=ws.filter(w=>w.c);if(cl.length)ws=[...offsetPaths(cl,L.kerf),...ws.filter(w=>!w.c)]}paths.push(...ws.map(w=>({c:w.c,p:w.p})))}
@@ -2989,7 +2995,7 @@ function importFai(d,fname){if(!d||d.format!=='faisceau-sauvegarde')throw new Er
 }
 
 /* ================= v3 : version, stockage, matériaux par calque, contrôle, imbrication, stock ================= */
-const APP_VERSION='3.8.2';
+const APP_VERSION='3.8.3';
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('faisceau',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}};
