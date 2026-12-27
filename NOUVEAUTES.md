@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 3.13
+
+- Dessin précis au clavier : longueur, angle, largeur, hauteur et rayon se tapent pendant le tracé. Coordonnées absolues, relatives et polaires.
+- Ligne de commande : L, REC, CE, A, DC, AJ, PR, RA, CHA, COT… avec la liste des commandes pendant la frappe. Entrée seule refait la dernière.
+- Accroches : extrémité, milieu, centre, quadrant, intersection, perpendiculaire, tangente, coins de la planche. Ortho (F8), Grille (F9), Accroche (F3), valeurs au curseur (F12).
+- Nouveaux outils : cercle par le centre, 2 ou 3 points, arc, prolonger, chanfrein, raccord de deux traits, décaler, déplacer et copier par points.
+- Cotes jamais gravées, qui suivent les pièces.
+- Sélection de droite à gauche : prend tout ce que le cadre touche.
+- Les anciennes touches directes (R, E, T…) passent par la ligne de commande : lettre puis Entrée.
+
 ## 3.12
 
 - Nouvelle mise en page : barre d'actions en haut, position et taille au-dessus du plateau, outils groupés à gauche, laser toujours visible.
