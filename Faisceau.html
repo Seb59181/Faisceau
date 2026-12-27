@@ -93,6 +93,7 @@ label{display:block}
  <button data-a="guide" title="Guide complet de toutes les fonctions (F1)">Guide</button>
  <button data-a="preview" id="bPrev" title="Simuler le travail">Aperçu</button>
  <button data-a="gcode" title="Exporter le G-code">G-code</button>
+ <button data-a="frameDlg" class="frb" title="Vérifier que le dessin rentre dans la planche et faire le tour avec la tête">Cadrer</button>
  <button data-a="go" class="pri go" id="goB"></button>
 </header>
 <div class="main">
@@ -253,6 +254,8 @@ input[type=checkbox],input[type=range]{padding:0}input[type=checkbox]{min-height
 .ptabs .pt{height:32px;border-radius:10px;padding:0 8px 0 12px}.ptabs .pt.on{border-color:transparent;box-shadow:0 1px 4px var(--sh)}
 .zoomc{gap:0;background:var(--panel);border-radius:12px;box-shadow:0 1px 4px var(--sh);padding:3px}.zoomc button{border:0;background:none;min-height:30px}
 .dlg{border-radius:20px}
+.jb{position:absolute;right:12px;top:78px;z-index:6;width:min(380px,calc(100% - 24px));display:grid;gap:10px;padding:14px 16px;background:var(--panel);border-radius:18px;box-shadow:0 8px 30px var(--sh);border:1px solid var(--line)}.jt{display:flex;justify-content:space-between;gap:12px}.jt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jt span{flex:none;font-weight:650}.jn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.jn small{display:block;color:var(--mute);font-size:12.5px}.jn b{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.top .frb{background:var(--panel);font-weight:600;flex:none}
 .chk input[type=checkbox]{flex:none;width:18px;height:18px}
 @media(min-width:901px){
 .app{grid-template-rows:60px minmax(0,1fr) 72px;background:var(--bg);position:relative}
@@ -261,7 +264,7 @@ input[type=checkbox],input[type=range]{padding:0}input[type=checkbox]{min-height
 .side{margin:4px 14px 0 0;border-radius:20px;box-shadow:0 2px 12px var(--sh);overflow:hidden}
 .bottom{position:absolute;left:calc((100% - 284px)/2);bottom:12px;transform:translateX(-50%);height:48px;padding:0 14px;border:0;border-radius:16px;box-shadow:0 4px 18px var(--sh);width:max-content;max-width:calc(100% - 28px);z-index:3}
 }
-@media(min-width:901px) and (max-width:1330px){.top>button{padding:7px 8px}.top .brand{margin-right:6px}.icg{margin-right:4px}.top .icg button{width:32px}.top .go{padding:8px 13px}.bottom{left:50%}}
+@media(min-width:901px) and (max-width:1500px){.top>button{padding:7px 8px}.top .brand{margin-right:6px}.icg{margin-right:4px}.top .icg button{width:32px}.top .go{padding:8px 13px}.bottom{left:50%}}
 </style>
 <div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="fIn" hidden accept=".svg,.dxf,.stl,.pdf,.ai,.plt,.hpgl,.png,.jpg,.jpeg,.webp,.bmp,.gif,.faisceau,.fai,.json">
@@ -565,7 +568,7 @@ function draw(){
  const W=cv.width/DPR,H=cv.height/DPR;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
  const wood=cssColor('--wood'),woodl=cssColor('--woodl');
  ctx.setTransform(DPR*V.s,0,0,DPR*V.s,DPR*V.ox,DPR*V.oy);
- ctx.fillStyle='#ffffff';ctx.fillRect(0,0,S.bed.w,S.bed.h);if(BG){ctx.globalAlpha=BG.op;ctx.drawImage(BG.img,0,0,S.bed.w,S.bed.h);ctx.globalAlpha=1}
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,S.bed.w,S.bed.h);if(BG){ctx.globalAlpha=BG.op;ctx.drawImage(BG.img,0,0,S.bed.w,S.bed.h);ctx.globalAlpha=1}plkDraw();
  // grille
  const px=1/V.s;ctx.lineWidth=px;
  const step=V.s>6?1:V.s>1.4?5:10;ctx.beginPath();
@@ -815,9 +818,9 @@ function paneLaser(){const st=SER.port?`<span class="pill ok">${esc(SER.state||'
  ${S.macros.length?`<div class="btns" style="margin-top:8px">${S.macros.map((m,i)=>`<button data-macro="${i}" ${c} title="${esc(m.c)}">${esc(m.n)}</button>`).join('')}</div>`:''}
  ${SER.job&&/^Hold/.test(SER.state||'')?`<div class="card" style="border-color:var(--acc)"><b>Machine en pause</b><div class="muted" style="font-size:13px">Change ou retourne la planche si besoin, puis reprends.</div><button data-a="resume" class="pri">Reprendre le travail</button></div>`:''}${WATCH.cfg.on?`<div class="card"><b>Surveillance par caméra</b><span class="muted" style="font-size:13px">${WATCH.ok?'active':'démarre avec le travail'}</span></div>`:''}${maintBlock()}${tileBlock()}${resumeBlock()}${PLQ&&plqLeft()>0?plqBlock():''}<div class="card"><b>Travail</b>
  ${PLQ&&plqLeft()>0?'':plqBlock()}
- <div class="btns"><button data-a="frame" ${c}>Cadrer</button><button data-a="frameHull" ${c} title="Cadre élastique : suit l'enveloppe du dessin">Cadre élastique</button><button class="pri" data-a="run" ${SER.port&&!j&&!SER.base?'':'disabled'}>${SER.base?'Retour à la base…':'Démarrer'}</button></div>
+ <div class="btns"><button data-a="frameDlg">Cadrer et vérifier…</button><button class="pri" data-a="run" ${SER.port&&!j&&!SER.base?'':'disabled'}>${SER.base?'Retour à la base…':'Démarrer'}</button></div>
  <div class="btns"><button data-a="pause" ${j?'':'disabled'}>Pause</button><button data-a="resume" ${c}>Reprendre</button><button data-a="stop" class="dan" ${c}>Arrêt</button></div>
- <div class="bar"><i id="jprog" style="width:${j?Math.round(j.acked/j.total*100):0}%"></i></div><div class="muted" id="jtxt">${j?`${j.acked} / ${j.total} lignes`:''}</div>
+ <div class="bar"><i id="jprog" style="width:${j?jobFrac(j)*100:0}%"></i></div><div class="muted" id="jtxt"></div>
  <label class="chk"><input type="checkbox" data-job="selOnly" ${J.selOnly?'checked':''}> Ne graver que la sélection</label>
  <label class="chk"><input type="checkbox" data-job="selOrigin" ${J.selOrigin?'checked':''}> Utiliser l'origine de la sélection</label>
  <label class="chk"><input type="checkbox" data-job="base" ${J.base===false?'':'checked'}> Revenir à la position de base avant de démarrer</label>
@@ -925,7 +928,7 @@ async function act(a){
  case 'libReset':S.lib=DEFLIB.map(x=>({...x}));autosave();renderSide();break;
  case 'selLayer':SEL=new Set(S.objs.filter(o=>o.layer===LSEL).map(o=>o.id));req();break;
  case 'conn':serConnect();break;case 'disc':serDisconnect();break;
- case 'run':runJob();break;case 'theme':setTheme(isDark()?'light':'dark');break;case 'go':goAct();break;case 'frame':frameJob(false);break;
+ case 'run':runJob();break;case 'theme':setTheme(isDark()?'light':'dark');break;case 'go':goAct();break;case 'frame':case 'frameDlg':frameDialog();break;
  case 'pause':SER.userPause=true;rt('!');break;case 'resume':rt('~');break;case 'stop':alertEvent.mute=true;stopJob();alertEvent.mute=false;break;
  case 'home':send('$H');break;case 'unlock':send('$X');break;case 'setZero':send('G10 L20 P1 X0 Y0');break;case 'goZero':send('G90 G0 X0 Y0');break;
  case 'sendCmd':{const i=$('#cmd');if(i.value.trim()){send(i.value.trim());i.value=''}break}
@@ -1042,7 +1045,7 @@ function arrayDialog(){if(!SEL.size){toast('Sélectionne d\'abord des objets');r
  modal('Réseau de copies',`<div class="f2">${field('Colonnes','<input type="number" id="ac" value="3">')}${field('Lignes','<input type="number" id="ar" value="2">')}</div>
  <div class="f2">${field('Pas horizontal mm',`<input type="number" id="adx" value="${r2(b.x1-b.x0+5)}">`)}${field('Pas vertical mm',`<input type="number" id="ady" value="${r2(b.y1-b.y0+5)}">`)}</div>`,
  [{t:'Annuler'},{t:'Créer',pri:1,fn:()=>{const nc=clamp(+$('#ac').value|0,1,50),nr=clamp(+$('#ar').value|0,1,50),dx=+$('#adx').value,dy=+$('#ady').value;const base=JSON.stringify(selObjs());mark();
-  for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){if(!r&&!c)continue;for(const o of JSON.parse(base)){o.id=uid();o.x+=c*dx;o.y+=r*dy;S.objs.push(o);SEL.add(o.id)}}changed()}}])}
+  for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){if(!r&&!c)continue;const G={};for(const o of JSON.parse(base)){o.id=uid();if(o.g)o.g=G[o.g]||(G[o.g]=uid());o.x+=c*dx;o.y+=r*dy;S.objs.push(o);SEL.add(o.id)}}changed()}}])}
 
 /* ================= GRBL : codes et réglages ================= */
 const GERR={1:'lettre de commande manquante',2:'valeur numérique invalide ou absente',3:'commande $ inconnue',4:'valeur négative au lieu de positive',5:'prise d\'origine désactivée ($22)',6:'impulsion de pas trop courte',7:'lecture EEPROM échouée, réglages par défaut restaurés',8:'commande $ refusée hors repos (Idle)',9:'G-code bloqué en alarme ou en jog : déverrouille ($X) ou fais l\'origine',10:'limites logicielles sans prise d\'origine',11:'ligne trop longue',12:'vitesse de pas trop élevée',13:'porte de sécurité ouverte',14:'ligne de démarrage trop longue',15:'jog hors de la course machine',16:'commande de jog invalide',17:'le mode laser demande une sortie PWM',20:'G-code non pris en charge',21:'deux commandes du même groupe sur une ligne',22:'vitesse F non définie',23:'valeur entière attendue',24:'deux commandes utilisent les axes sur la même ligne',25:'mot G-code répété',26:'axes XYZ manquants',27:'numéro de ligne hors limites',28:'valeur P ou L manquante',29:'repère de travail non pris en charge',30:'G53 exige G0 ou G1',31:'mots d\'axe inutilisés',32:'arc sans axes dans le plan',33:'cible de mouvement invalide',34:'rayon d\'arc invalide',35:'arc sans décalage dans le plan',36:'mots G-code inutilisés',37:'compensation d\'outil mal affectée',38:'numéro d\'outil trop grand'};
@@ -1052,7 +1055,7 @@ const GSET={0:'Durée d\'impulsion de pas (µs)',1:'Délai de mise en veille des
 /* ================= menus ================= */
 const MENUS={gen:[['ready','Projets prêts à graver…'],'-',['box','Boîte à encoches…'],['puzzle','Puzzle…'],['hinge','Charnière flexible…'],['lightbox','Boîte lumineuse multicouche…'],['motif','Motifs génératifs…'],['shapes','Bibliothèque de formes…'],['jig','Gabarit de calage…'],['city','Carte de ville multicouche…'],['topo','Carte topographique…'],'-',['xmas','Décorations de Noël…'],['box2','Plus de boîtes (coulissante, tiroir, plateau, pot, support)…'],['plaque','Plaques et panneaux…'],['models','Lampe, calendrier, jeux et plus…'],['solid','Objet 3D à découper (STL)…'],'-',['inlay','Marqueterie…'],['stencil','Pochoir…'],['stamp','Tampon…'],'-',['lantern','Lanterne ou photophore…'],['vitrail','Vitrail en couleurs…'],['mandala','Mandala en couches…'],['house','Maquette de maison…'],['sketch','Croquis ou signature…'],'-',['gName','Prénom découpé…'],['gCoast','Dessous de verre…'],['gClock','Horloge murale…'],['gKey','Porte-clés…'],['gFrame','Cadre photo…'],['qr','QR code…'],['ean','Code-barres EAN-13…'],['braille','Plaque en braille…'],['gears','Engrenages…'],['series','Personnalisation en série…'],'-',['test','Test matériau…'],['itest','Test d\'intervalle…']],edit:[['group','Grouper','Ctrl+G'],['ungroup','Dégrouper','Ctrl+Maj+G'],['lock','Verrouiller / déverrouiller'],'-',['offset','Décaler les formes…'],['bUnion','Union'],['bSub','Soustraire (1re sélection moins les autres)'],['bInter','Intersection'],['weld','Souder'],'-',['nest','Imbriquer les pièces…'],['plateX','Retirer le cadre de la plaque'],['textPath','Texte sur un tracé…'],['array','Réseau en grille…'],['circ','Réseau circulaire…'],['r90','Rotation 90° horaire'],['r90b','Rotation 90° antihoraire'],['distH','Répartir horizontalement'],['distV','Répartir verticalement'],['front','Premier plan'],['back','Arrière-plan'],'-',['fillet','Arrondir les angles…'],['smooth','Lisser les tracés'],['close','Fermer les tracés'],['join','Joindre automatiquement'],['breakA','Séparer les tracés'],['dedupe','Supprimer les doublons'],['toPath','Convertir en tracé'],'-',['motifAdd','Ajouter à mes motifs…'],['invSel','Inverser la sélection'],['selOpen','Sélectionner les formes ouvertes'],['selCur','Sélectionner le calque courant']],
  image:[['photo','Atelier photo…'],['tone','Réglage photo automatique…'],['cutout','Détourer la photo…'],['trace','Vectoriser…'],['colorv','Vectoriser en couleurs…'],['spiral','Portrait spirale / trait continu…'],['mask','Masquer avec la forme sélectionnée'],['unmask','Retirer le masque'],'-',['real','Aperçu réaliste…'],'-',['cam','Capture caméra du plateau…'],['place','Se placer avec la caméra…'],['camOp','Opacité de l\'image caméra'],['camClear','Retirer l\'image caméra']],
- laser:[['check','Contrôle avant départ…'],['mtab','Tableau des matériaux…'],['stock','Stock de plaques et chutes…'],['calib','Assistant de calibrage…'],['test','Test matériau…'],['itest','Test d\'intervalle…'],['box','Boîte à encoches…'],'-',['rotary','Rotatif…'],['optim','Optimisation…'],['macros','Macros…'],['machine','Réglages GRBL ($$)…'],['runFile','Envoyer un fichier G-code…'],['tiles','Grand format en tuiles…'],'-',['hist','Historique des travaux…'],['bilan','Bilan du dernier travail…'],['quote','Devis et prix de revient…'],['sheet','Fiche produit…'],['share','Partager ce projet…'],['notice','Notice de montage…'],['ha','Home Assistant…'],['link','Lien avec Xylform CAD…'],'-',['watch','Surveillance par caméra…'],['alerts','Alertes de fin et de pause…'],['maint','Carnet d\'entretien…'],['resumeDlg','Reprendre après une coupure…'],['first','Premier branchement…'],['diag','Rapport de diagnostic…'],['air','Air assist sur une prise…'],['sync','Réglages sur Google Drive…'],['backup','Sauvegardes sur le disque…'],['win','Fenêtre et liaison USB…'],['phone','Suivi sur téléphone…'],['about','À propos et mises à jour…']]};
+ laser:[['frameDlg','Cadrer et vérifier la planche…'],['check','Contrôle avant départ…'],['mtab','Tableau des matériaux…'],['stock','Stock de plaques et chutes…'],['calib','Assistant de calibrage…'],['test','Test matériau…'],['itest','Test d\'intervalle…'],['box','Boîte à encoches…'],'-',['rotary','Rotatif…'],['optim','Optimisation…'],['macros','Macros…'],['machine','Réglages GRBL ($$)…'],['runFile','Envoyer un fichier G-code…'],['tiles','Grand format en tuiles…'],'-',['hist','Historique des travaux…'],['bilan','Bilan du dernier travail…'],['quote','Devis et prix de revient…'],['sheet','Fiche produit…'],['share','Partager ce projet…'],['notice','Notice de montage…'],['ha','Home Assistant…'],['link','Lien avec Xylform CAD…'],'-',['watch','Surveillance par caméra…'],['alerts','Alertes de fin et de pause…'],['maint','Carnet d\'entretien…'],['resumeDlg','Reprendre après une coupure…'],['first','Premier branchement…'],['diag','Rapport de diagnostic…'],['air','Air assist sur une prise…'],['sync','Réglages sur Google Drive…'],['backup','Sauvegardes sur le disque…'],['win','Fenêtre et liaison USB…'],['phone','Suivi sur téléphone…'],['about','À propos et mises à jour…']]};
 const menuEl=document.createElement('div');menuEl.className='menu';menuEl.hidden=true;document.body.appendChild(menuEl);
 function openMenu(btn){const k=btn.dataset.menu;if(!menuEl.hidden&&menuEl.dataset.k===k){menuEl.hidden=true;return}
  menuEl.dataset.k=k;menuEl.innerHTML=menuItems(k).map(it=>it==='-'?'<hr>':`<button data-mi="${it[0]}"><span>${esc(it[1])}</span>${it[2]?`<small>${it[2]}</small>`:''}</button>`).join('');
@@ -1149,12 +1152,13 @@ function rotaryDialog(){const R=S.rot;modal('Rotatif',`<p class="muted" style="m
  [{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{Object.assign(S.rot,{on:$('#ro').checked,type:$('#rt').value,mmRot:+$('#rm').value,rollerD:+$('#rd').value,objD:+$('#rb').value});autosave();invalidateSim();renderSide();toast(S.rot.on?`Rotatif actif · facteur Y ${rotK().toFixed(3)}`:'Rotatif désactivé')}}])}
 function optimDialog(){const O=S.opt;modal('Réglages d\'optimisation',`
  ${field('Ordre de passage',`<select id="oo"><option value="layer" ${O.order==='layer'?'selected':''}>Par calque (ordre de la liste)</option><option value="priority" ${O.order==='priority'?'selected':''}>Par priorité de calque</option></select>`)}
+  <label class="chk"><input type="checkbox" id="on" ${O.near!==false?'checked':''}> Finir chaque dessin avant de passer au voisin (moins de déplacements)</label>
  <label class="chk"><input type="checkbox" id="oe" ${S.job.opt?'checked':''}> Graver (image, remplissage) avant de découper</label>
  <label class="chk"><input type="checkbox" id="oi" ${O.inner!==false?'checked':''}> Découper les formes intérieures d'abord</label>
  <label class="chk"><input type="checkbox" id="ob" ${O.bestStart!==false?'checked':''}> Choisir le meilleur point de départ et le sens</label>
  <label class="chk"><input type="checkbox" id="or" ${O.reduce!==false?'checked':''}> Réduire les déplacements à vide</label>
  <label class="chk"><input type="checkbox" id="oa" ${O.arcs!==false?'checked':''}> Arcs G2/G3 dans le G-code (courbes lisses, fichier plus léger)</label>`,
- [{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{Object.assign(S.opt,{order:$('#oo').value,inner:$('#oi').checked,bestStart:$('#ob').checked,reduce:$('#or').checked,arcs:$('#oa').checked});S.job.opt=$('#oe').checked;autosave();invalidateSim();renderSide()}}])}
+ [{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{Object.assign(S.opt,{near:$('#on').checked,order:$('#oo').value,inner:$('#oi').checked,bestStart:$('#ob').checked,reduce:$('#or').checked,arcs:$('#oa').checked});S.job.opt=$('#oe').checked;autosave();invalidateSim();renderSide()}}])}
 function macrosDialog(){const list=S.macros.map(m=>({...m}));
  const body=()=>list.map((m,i)=>`<div class="card" style="margin:0"><div style="display:flex;gap:6px"><input data-mn="${i}" value="${esc(m.n)}" placeholder="Nom"><button data-mdel="${i}" class="dan" type="button">✕</button></div><textarea data-mc="${i}" rows="2" placeholder="Une commande par ligne">${esc(m.c)}</textarea></div>`).join('')+'<button type="button" id="madd">+ Ajouter une macro</button>';
  modal('Macros',`<p class="muted" style="margin:0">Chaque macro devient un bouton dans l'onglet Laser.</p><div id="mlist" style="display:grid;gap:8px">${body()}</div>`,[{t:'Annuler'},{t:'Enregistrer',pri:1,fn:()=>{S.macros=list.filter(m=>m.n.trim()&&m.c.trim());autosave();renderSide()}}]);
@@ -1760,19 +1764,26 @@ function machXf(){const bl=S.mach.origin==='bl',H=S.bed.h,k=rotK(),b=jobBox();le
 const w2m=(x,y)=>S.mach.origin==='bl'?[x,S.bed.h-y]:[x,y];
 const m2w=(x,y)=>S.mach.origin==='bl'?[x,S.bed.h-y]:[x,y];
 function layerSets(L){return[L,...(L.subs||[]).filter(s=>s.on!==false).map(s=>({...L,...s,name:L.name+' · '+(s.name||'sous-calque'),subs:[]}))]}
+/* Regroupe les objets proches : chaque dessin est fini avant de passer au voisin.
+   Une découpe qui entoure plusieurs copies identiques (la planche elle-même) passe à la fin. */
+function clusters(objs,gap){const B=objs.map(o=>{const b=ubox([o]);return{o,x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1}}),inn=(a,b)=>a.x0<=b.x0+.01&&a.y0<=b.y0+.01&&a.x1>=b.x1-.01&&a.y1>=b.y1-.01;
+ const join=L=>{const P=L.map((_,i)=>i),f=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},ord=L.map((_,i)=>i).sort((a,b)=>L[a].x0-L[b].x0);for(let a=0;a<ord.length;a++)for(let b=a+1;b<ord.length;b++){const p=L[ord[a]],q=L[ord[b]];if(q.x0>p.x1+gap)break;if(q.y0<=p.y1+gap&&q.y1>=p.y0-gap)P[f(ord[a])]=f(ord[b])}
+  const M=new Map();L.forEach((b,i)=>{const k=f(i),c=M.get(k);if(c){c.objs.push(b.o);c.x0=Math.min(c.x0,b.x0);c.y0=Math.min(c.y0,b.y0);c.x1=Math.max(c.x1,b.x1);c.y1=Math.max(c.y1,b.y1)}else M.set(k,{objs:[b.o],x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1})});return[...M.values()]};
+ const big=[];let rest=B;for(const c of [...B].sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0)).slice(0,6)){if(S.layers[c.o.layer].mode!=='line')continue;const ins=rest.filter(b=>b!==c&&inn(c,b));if(ins.length<2)continue;const sig=new Map();for(const q of join(ins)){const k=Math.round(q.x1-q.x0)+'x'+Math.round(q.y1-q.y0)+'x'+q.objs.length;sig.set(k,(sig.get(k)||0)+1)}
+  if([...sig.values()].some(n=>n>1)){rest=rest.filter(b=>b!==c);big.unshift({objs:[c.o],x0:c.x0,y0:c.y0,x1:c.x1,y1:c.y1,last:true})}}
+ return[...join(rest),...big]}
 function build(){
- const ops=[];let cx=0,cy=S.mach.origin==='bl'?S.bed.h:0,pm='';
+ let ops=[],cx=0,cy=S.mach.origin==='bl'?S.bed.h:0,pm='';
  const R=(x,y)=>{if(Math.hypot(x-cx,y-cy)>1e-4)ops.push({r:1,x,y});cx=x;cy=y};
  const C=(x,y,s,f)=>{if(Math.abs(x-cx)<1e-6&&Math.abs(y-cy)<1e-6)return;ops.push({r:0,x,y,s,f});cx=x;cy=y};
  const pos=()=>[cx,cy];
  const all=jobObjs();let ids=S.order.filter(i=>all.some(o=>o.layer===i));
- const rk=i=>{const L=S.layers[i];return all.some(o=>o.layer===i&&o.t==='img')||L.mode==='image'?0:L.mode==='line'?2:1};
+ const rk=i=>{const L=S.layers[i];return all.some(o=>o.layer===i&&o.t==='img')||L.mode==='image'?0:L.mode==='line'?(isCut(L)?3:2):1};
  let pr=ids.map((v,k)=>[v,k]);
  if(S.opt.order==='priority')pr.sort((a,b)=>(S.layers[a[0]].prio||0)-(S.layers[b[0]].prio||0)||a[1]-b[1]);
  else if(S.job.opt)pr.sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]);
  ids=pr.map(a=>a[0]);
- for(const li of ids){const objs=all.filter(o=>o.layer===li);
-  layerSets(S.layers[li]).forEach((L,si)=>{
+ const doLayer=(li,objs)=>{layerSets(S.layers[li]).forEach((L,si)=>{
    const mode=(L.dots&&L.mode==='line')||L.cpm?'M3':'M4';
    for(let p=0;p<L.passes;p++){ops.push({m:1,li,p,si,L});if(mode!==pm){ops.push({pm:mode});pm=mode}
     if(si===0||L.mode==='image')for(const o of objs.filter(o=>o.t==='img'))rasterImg(o,L,{speed:o.ov?.speed??L.speed,power:o.ov?.power??L.power,pass:p,np:L.passes},R,C);
@@ -1781,7 +1792,16 @@ function build(){
      if(L.mode==='line')lineJob(G.objs,L,G,R,C,pos);
      else if(L.mode==='offset')offsetFillJob(G.objs,L,G,R,C,pos);
      else{const sets=L.fillGroup==='each'?G.objs.map(o=>[o]):[G.objs];for(const s of sets){fillJob(s,L,G,L.angle,R,C);if(L.cross)fillJob(s,L,G,L.angle+90,R,C)}}}}
-   ops.push({m:2,li,L})})}
+   ops.push({m:2,li,L})})};
+ /* blocs de calques qui peuvent s'enchaîner sur un même dessin : jamais une découpe avant une gravure, ni une pause, un réglage Z ou un changement d'air au milieu */
+ const blocks=[],solo=L=>L.pauseB||L.zoff||(L.zstep&&L.passes>1);for(const li of ids){const L=S.layers[li],b=blocks.at(-1);if(b&&!solo(L)&&!b.solo&&b.cut===isCut(L)&&b.air===!!L.air)b.ids.push(li);else blocks.push({ids:[li],solo:solo(L),cut:isCut(L),air:!!L.air})}
+ for(const b of blocks){const objs=all.filter(o=>b.ids.includes(o.layer)),run=cl=>{const st=[ops,cx,cy,pm],out=[],left=[...cl];ops=out;
+   while(left.length){const pool=left.some(c=>!c.last)?left.filter(c=>!c.last):left;let q=pool[0],bd=1e18;if(pool.length>1)for(const c of pool){const dx=Math.max(c.x0-cx,0,cx-c.x1),dy=Math.max(c.y0-cy,0,cy-c.y1),d=dx*dx+dy*dy+1e-3*((c.x0+c.x1)/2-cx)**2+1e-3*((c.y0+c.y1)/2-cy)**2;if(d<bd){bd=d;q=c}}left.splice(left.indexOf(q),1);for(const li of b.ids){const o=q.objs.filter(o=>o.layer===li);if(o.length)doLayer(li,o)}}
+   const r={ops:out,cx,cy,pm};[ops,cx,cy,pm]=st;return r};
+  const one=[{objs}];let best=null;
+  if(b.solo||S.opt.near===false||objs.length<2)best=run(one);
+  else{const c0=clusters(objs,0),c1=clusters(objs,4),img=objs.some(o=>o.t==='img');if(c0.length<2)best=run(one);else if(c0.length>300)best=run(c1);else{best=run(c0);if(!img){const T=r=>estTime([{r:1,x:cx,y:cy},...r.ops]);let t=T(best)*.97;for(const c of c1.length>1&&c1.length<c0.length?[c1,one]:[one]){const r=run(c),q=T(r);if(q<t){t=q;best=r}}}}}
+  for(const o of best.ops)ops.push(o);cx=best.cx;cy=best.cy;pm=best.pm}
  return ops}
 function bboxP(p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return{x0,y0,x1,y1}}
 function orderPaths(paths,pos,cb){
@@ -1944,7 +1964,7 @@ function rt(c){if(!SER.writer){toast('Laser non connecté');return}if(c==='~'&&A
 function send(line){if(!SER.writer){toast('Laser non connecté');return}SER.q.push(line);if(!SER.job)log('› '+line,'tx');pump()}
 function pump(){while(!AIR.gate&&SER.q.length&&SER.used+SER.q[0].length+1<=127){const l=SER.q.shift();if(l==='M0'&&SER.job)SER.job.pi++;SER.inflight.push(l);SER.used+=l.length+1;if(SER.job&&!AIR.on&&/\bM[78]\b/i.test(l)&&airCfg().air)AIR.gate=true;wr(l+'\n')}
  if(SER.job&&!SER.q.length&&!SER.inflight.length)jobDone();else if(SER.base&&!SER.q.length&&!SER.inflight.length)baseEnd()}
-function jobProg(){const j=SER.job;if(!j)return;const b=$('#jprog'),t=$('#jtxt');if(b)b.style.width=Math.round(j.acked/j.total*100)+'%';if(t)t.textContent=`${j.acked} / ${j.total} lignes`;haProg(j)}
+function jobProg(){if(SER.job)haProg(SER.job)}
 
 /* ================= envoi sûr, reprise et durée calibrée ================= */
 function estTime(ops){const M=S.mach,acc=Math.max(10,M.accel);let t=0,cx=0,cy=S.mach.origin==='bl'?S.bed.h:0,pdx=0,pdy=0;
@@ -1980,11 +2000,11 @@ function goBase(lines,cb){if(SER.base){toast('Retour à la position de base déj
 function baseEnd(err){const b=SER.base;if(!b)return;clearTimeout(b.t);SER.base=null;if(err){SER.q=[];log('Départ annulé : '+err,'err');toast('Départ annulé : '+err);renderSide();return}log('Position de base atteinte');b.cb()}
 function startStream(lines,from,meta){let send=lines,preN=0;
  if(from>0){const r=resumePre(lines,from);send=[...r.pre,...lines.slice(from)];preN=r.pre.length;}
- const plq=!!(PLQ&&plqLeft()>0&&(from>0?LASTJOB&&LASTJOB.plq:meta&&meta.plq));SER.job={plq,total:send.length,acked:0,t0:Date.now(),from,preN,est:meta&&meta.est||0,burn:meta&&meta.burn||0,layers:meta&&meta.layers||[],pauses:meta&&meta.pauses||[],pi:0,holdT:0,holdAt:0,name:meta&&meta.name||'travail'};haEvent('debut',`${SER.job.name} démarré`);
+ const plq=!!(PLQ&&plqLeft()>0&&(from>0?LASTJOB&&LASTJOB.plq:meta&&meta.plq));soundReady();SER.job={plq,w:lineWeights(send),k0:S.mach.timeK||1,total:send.length,acked:0,t0:Date.now(),from,preN,est:meta&&meta.est||0,burn:meta&&meta.burn||0,layers:meta&&meta.layers||[],pauses:meta&&meta.pauses||[],pi:0,holdT:0,holdAt:0,name:meta&&meta.name||'travail'};haEvent('debut',`${SER.job.name} démarré`);
  {const same=LASTJOB&&LASTJOB.lines===lines;LASTJOB={plq,name:SER.job.name,n:lines.length,at:from,lines,t:same?LASTJOB.t:Date.now(),cur:lines.slice(0,12).some(l=>/^G92 X0/i.test(l)),layers:SER.job.layers,est:from&&same?LASTJOB.est:SER.job.est,burn:from&&same?LASTJOB.burn:SER.job.burn};saveLast();if(!same)keepLines(lines,LASTJOB.t)}
- watchJob();log(from?`Reprise à la ligne ${from} : ${send.length} lignes…`:`Envoi de ${send.length} lignes…`);SER.q.push(...send);pump();renderSide()}
+ watchJob();jobBar();log(from?`Reprise à la ligne ${from} : ${send.length} lignes…`:`Envoi de ${send.length} lignes…`);SER.q.push(...send);pump();renderSide()}
 function jobLine(){const j=SER.job;return j?j.from+Math.max(0,j.acked-j.preN):0}
-function runJob(ok){if(!SER.writer)return;if(SER.base){toast('Retour à la position de base déjà en cours');return}if(!jobObjs().length){toast('Rien à graver');return}if(ok!==true&&S.job.chk!==false){checkDialog(()=>runJob(true));return}if(plqStart())launchJob()}
+function runJob(ok){if(!SER.writer)return;if(SER.base){toast('Retour à la position de base déjà en cours');return}if(!jobObjs().length){toast('Rien à graver');return}if(ok!==true&&S.job.chk!==false){checkDialog(()=>runJob(true));return}soundReady();frameStop();if(plqStart())launchJob()}
 function launchJob(){const plq=PLQRUN&&!!PLQ&&plqLeft()>0,g=gcode(),lines=gLines(g.text),est=estTime(g.ops),burn=burnTime(g.ops),layers=[...new Set(g.ops.filter(o=>o.m===1).map(o=>o.L.name))],pauses=g.ops.filter(o=>o.m===1&&o.p===0&&o.si===0&&o.L.pauseB).map(o=>'avant « '+o.L.name+' »');
  confirmRun(lines,()=>goBase(lines,()=>startStream(lines,0,{est,burn,layers,pauses,plq,name:(PNAME||'travail Faisceau')+(plq?` (plaque ${PLQ.done+1}/${PLQ.total})`:'')})))}
 function stopJob(){if(!SER.writer)return;watchStop();const at=jobLine();wr('\x18');airEnd();if(SER.base){SER.inflight=[];SER.used=0;baseEnd('arrêt demandé');return}if(SER.job){recordJob(false);haEvent('arret',`${SER.job.name} arrêté à ${Math.round(SER.job.acked/SER.job.total*100)} %`)}if(SER.job&&LASTJOB){LASTJOB.at=Math.max(0,at-25);saveLast()}SER.q=[];SER.inflight=[];SER.used=0;SER.job=null;log(`Arrêt d'urgence (réinitialisation GRBL) · reprise possible vers la ligne ${LASTJOB?LASTJOB.at:0}`,'err');renderSide()}
@@ -2850,8 +2870,8 @@ function topoDialog(){let im=null;const s0=selObjs().find(o=>o.t==='img');if(s0)
  if(im){if(im.complete)upd();else im.onload=upd}else render()}
 
 /* ----- 10. progression vers Home Assistant ----- */
-function haProg(j){const H=haCfg();if(!H.on||!H.ids.progression||!j.total)return;const pct=Math.floor(j.acked/j.total*10)*10;if(pct<=(j.hp||0)||pct>=100)return;j.hp=pct;
- const el=(Date.now()-j.t0-(j.holdT||0)-(j.holdAt?Date.now()-j.holdAt:0))/1000,fr=j.acked/j.total,rem=fr>.03?el/fr-el:(j.est||0)*(1-fr);
+function haProg(j){const H=haCfg();if(!H.on||!H.ids.progression||!j.total)return;const pct=Math.floor(jobFrac(j)*10)*10;if(pct<=(j.hp||0)||pct>=100)return;j.hp=pct;
+ const rem=jobRem(j);
  haEvent('progression',`${pct} % · reste ${fmtT(rem)}`,{pourcentage:pct,restant:fmtT(rem),restant_s:Math.round(rem)})}
 
 /* ----- 11. guides d'alignement ----- */
@@ -2968,7 +2988,7 @@ function importFai(d,fname){if(!d||d.format!=='faisceau-sauvegarde')throw new Er
 }
 
 /* ================= v3 : version, stockage, matériaux par calque, contrôle, imbrication, stock ================= */
-const APP_VERSION='3.7';
+const APP_VERSION='3.8';
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('faisceau',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}};
@@ -3022,11 +3042,11 @@ function checkProject(){const O=jobObjs(),R=[],cuts=O.filter(o=>o.t!=='img'&&isC
  return R}
 const bbP=ps=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of ps)for(const[x,y]of P.p){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}return x1<x0?null:{x0,y0,x1,y1}};
 let CHKMARKS=null;
-function checkDialog(go){const R=checkProject();if(go&&!R.length){go();return}
+function checkDialog(go){const R=checkProject();{const F=S.plank&&S.plank.on&&plkFit();if(F&&!F.ok)R.unshift({lv:2,t:plkText(F).replace(/<br>.*/,'').replace(/<[^>]+>/g,''),...(F.size&&F.abs?{fix:['Centrer sur la planche',()=>plkCenter()]}:{})})}if(go&&!R.length){go();return}
  const ic=['','<b style="color:#b86e00">À vérifier</b>','<b style="color:var(--danger)">Problème</b>'];
  modal('Contrôle avant départ',`${R.length?R.map((r,i)=>`<div class="card" style="margin:0;display:grid;gap:6px"><div>${ic[r.lv]} · ${esc(r.t)}</div><div class="btns">${r.fix?`<button type="button" data-ckf="${i}" class="pri">${esc(r.fix[0])}</button>`:''}${r.ids?`<button type="button" data-cks="${i}">Sélectionner</button>`:''}${r.marks?`<button type="button" data-ckm="${i}">Montrer sur le plateau</button>`:''}${r.go!=null?`<button type="button" data-ckl="${i}">Ouvrir le calque</button>`:''}</div></div>`).join(''):'<div class="card" style="margin:0"><b>Tout est bon.</b><div class="muted">Contours, doublons, plateau, zones fines, réglages et ordre des calques vérifiés.</div></div>'}
  <div class="f2">${field('Signaler les zones plus fines que (mm)',`<input type="number" id="ckT" min="0" max="10" step="0.1" value="${S.job.thin??1.2}">`)}<label class="chk" style="align-self:end"><input type="checkbox" id="ckA" ${S.job.chk===false?'':'checked'}> Contrôler à chaque départ</label></div>`,
- go?[{t:'Annuler'},{t:'Démarrer quand même',fn:()=>{setTimeout(go,30)}}]:[{t:'Fermer',pri:1}],true);
+ go?[{t:'Annuler'},{t:'Cadrer d\'abord',fn:()=>{setTimeout(frameDialog,30)}},{t:'Démarrer quand même',fn:()=>{setTimeout(go,30)}}]:[{t:'Fermer',pri:1}],true);
  $('#ckT').onchange=e=>{S.job.thin=clamp(+e.target.value||0,0,10);autosave();checkDialog(go)};$('#ckA').onchange=e=>{S.job.chk=e.target.checked;autosave()};
  $('#dlg').addEventListener('click',e=>{const d=e.target.dataset;if(d.ckf!=null){mark();R[d.ckf].fix[1]();changed();toast('Corrigé : '+R[d.ckf].fix[0].toLowerCase());if(go&&!checkProject().length){closeModal();toast('Tout est corrigé : clique sur Démarrer pour lancer')}else checkDialog(go)}
   else if(d.cks!=null){SEL=new Set(R[d.cks].ids);closeModal();setTool('select');TAB='obj';renderSide();req()}
@@ -3271,8 +3291,7 @@ function offerResume(){linesReady.then(()=>{if(unfinished()&&LASTJOB.lines&&$('#
 /* ----- 11. suivi sur téléphone (version .exe) ----- */
 const EXE={on:false,lan:null,phone:lsGet('faisceau.phone',{on:false,k:''}),last:0,pend:0};
 const api=(p,b)=>fetch('/api/'+p,{method:'POST',headers:{'X-Faisceau':'1','Content-Type':'application/json'},body:JSON.stringify(b||{})}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-function jobRem(j){const el=(Date.now()-j.t0-(j.holdT||0)-(j.holdAt?Date.now()-j.holdAt:0))/1000,f=j.acked/j.total;return Math.max(0,f>.03?el/f-el:(j.est||0)*(1-f))}
-function phoneState(){const j=SER.job;return{job:!!j,name:j?j.name:(LASTJOB?LASTJOB.name:''),pct:j?Math.floor(j.acked/j.total*100):0,rem:j?fmtT(jobRem(j)):'',state:SER.port?(/^Hold/.test(SER.state)?'pause':j?'run':'ready'):'off',msg:j&&/^Hold/.test(SER.state)?(j.pauses[j.pi-1]||'pause demandée'):!j&&LASTJOB?(LASTJOB.at>=LASTJOB.n?'Dernier travail terminé':'Dernier travail interrompu'):''}}
+function phoneState(){const j=SER.job;return{job:!!j,name:j?j.name:(LASTJOB?LASTJOB.name:''),pct:j?Math.floor(jobFrac(j)*100):0,rem:j?fmtT(jobRem(j)):'',state:SER.port?(/^Hold/.test(SER.state)?'pause':j?'run':'ready'):'off',msg:j&&/^Hold/.test(SER.state)?(j.pauses[j.pi-1]||'pause demandée'):!j&&LASTJOB?(LASTJOB.at>=LASTJOB.n?'Dernier travail terminé':'Dernier travail interrompu'):''}}
 function phonePush(force){if(!EXE.on||!EXE.phone.on)return;const n=Date.now();if(!force&&n-EXE.last<900)return;EXE.last=n;api('status',phoneState()).catch(()=>{})}
 async function phoneLoop(){if(EXE.loop)return;EXE.loop=true;let bad=0;while(EXE.on){try{const r=await api('next');bad=0;if(r.cmd==='file'){await receiveFile(r);continue}if(r.cmd==='pause'&&SER.job&&!/^Hold/.test(SER.state)){SER.userPause=true;rt('!');log('Pause demandée depuis le téléphone');toast('Pause demandée depuis le téléphone')}if(r.cmd==='stop'&&SER.job){log('Arrêt demandé depuis le téléphone','err');stopJob();toast('Arrêt demandé depuis le téléphone')}if(r.cmd)phonePush(true)}catch(e){bad++;await new Promise(q=>setTimeout(q,Math.min(15000,1500*bad)))}}EXE.loop=false}
 async function phoneSet(on){const P=EXE.phone;if(on&&!P.k){const a=crypto.getRandomValues(new Uint8Array(12));P.k=[...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,20)}const r=await api('lan',{on,k:P.k});P.on=on&&!!r.url;EXE.lan=r.url||null;lsSet('faisceau.phone',P);if(P.on){phoneLoop();phonePush(true)}return r}
@@ -3318,17 +3337,19 @@ async function autoUpdate(){const repo=(lsGet('faisceau.repo','')||REPO0),U=lsGe
 
 /* ================= v3.2 : caméra (placement, tons, surveillance) et alertes ================= */
 /* ----- 4. alertes ----- */
-const ALERT=lsGet('faisceau.alert',{son:true,vol:.5,notif:false});let ACTX=null;
-function beep(kind){if(!ALERT.son)return;try{ACTX=ACTX||new(window.AudioContext||window.webkitAudioContext)();if(ACTX.state==='suspended')ACTX.resume();const seq={fin:[[660,.16],[880,.16],[1175,.32]],pause:[[880,.2],[0,.1],[880,.2]],arret:[[440,.35],[0,.08],[330,.5]],feu:Array(8).fill([[1400,.16],[950,.16]]).flat()}[kind]||[];let t=ACTX.currentTime+.03;
+const ALERT={son:true,vol:.85,notif:false,rep:false,...lsGet('faisceau.alert',{})};let ACTX=null;
+function beep(kind){if(!ALERT.son)return;try{ACTX=ACTX||new(window.AudioContext||window.webkitAudioContext)();if(ACTX.state==='suspended')ACTX.resume();const seq={fin:[[660,.16],[880,.16],[1175,.4],[0,.22],[660,.16],[880,.16],[1175,.4],[0,.22],[880,.16],[1175,.16],[1568,.6]],pause:[[880,.2],[0,.1],[880,.2]],arret:[[440,.35],[0,.08],[330,.5]],feu:Array(8).fill([[1400,.16],[950,.16]]).flat()}[kind]||[];let t=ACTX.currentTime+.03;
  for(const[f,d]of seq){if(f){const o=ACTX.createOscillator(),g=ACTX.createGain();o.type=kind==='feu'?'square':'sine';o.frequency.value=f;const v=kind==='feu'?1:ALERT.vol;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+d-.03);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ACTX.destination);o.start(t);o.stop(t+d)}t+=d}}catch(e){}}
 const canNotif=()=>typeof Notification!=='undefined';
-function alertEvent(kind,msg){if(kind==='debut'||kind==='progression')return;if(alertEvent.mute){alertEvent.mute=false}else beep(kind);
+function alertEvent(kind,msg){if(kind==='debut'||kind==='progression')return;if(alertEvent.mute){alertEvent.mute=false}else if(kind!=='fin')beep(kind);
  if(ALERT.notif&&canNotif()&&Notification.permission==='granted'&&(document.hidden||!document.hasFocus()||kind==='feu'))try{const n=new Notification({fin:'Travail terminé',pause:'Laser en pause',arret:'Travail arrêté',feu:'Flamme possible !'}[kind]||'Faisceau',{body:msg||'',tag:'faisceau',requireInteraction:kind!=='fin'});n.onclick=()=>{window.focus();n.close()}}catch(e){}}
 function alertDialog(){modal('Alertes de fin et de pause',`<label class="chk"><input type="checkbox" id="alS" ${ALERT.son?'checked':''}> Jouer un son (terminé, pause, arrêt imprévu)</label>${field('Volume',`<input type="range" id="alV" min="0.05" max="1" step="0.05" value="${ALERT.vol}">`)}
+ <label class="chk"><input type="checkbox" id="alR" ${ALERT.rep?'checked':''}> Rappeler toutes les 15 secondes à la fin, jusqu'à ce que je touche l'écran (3 minutes au plus)</label>
  <label class="chk"><input type="checkbox" id="alN" ${ALERT.notif?'checked':''} ${canNotif()?'':'disabled'}> Notification Windows quand Faisceau est en arrière-plan</label><div class="muted" id="alI" style="font-size:13px"></div>
  <div class="btns"><button type="button" data-al="fin">Essayer « terminé »</button><button type="button" data-al="pause">Essayer « pause »</button><button type="button" data-al="arret">Essayer « arrêt »</button></div>`,[{t:'Fermer',pri:1}]);
  const save=()=>lsSet('faisceau.alert',ALERT),info=()=>$('#alI').textContent=!canNotif()?'Ce navigateur ne propose pas les notifications.':Notification.permission==='denied'?'Les notifications sont bloquées : autorise-les dans les réglages du site du navigateur.':'';info();
  $('#alS').onchange=e=>{ALERT.son=e.target.checked;save()};$('#alV').onchange=e=>{ALERT.vol=+e.target.value;save();beep('pause')};
+ $('#alR').onchange=e=>{ALERT.rep=e.target.checked;save()};
  $('#alN').onchange=async e=>{if(e.target.checked){let p='denied';try{p=await Notification.requestPermission()}catch(_){}ALERT.notif=p==='granted';e.target.checked=ALERT.notif}else ALERT.notif=false;save();info()};
  $('#dlg').querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>beep(b.dataset.al))}
 
@@ -3789,14 +3810,14 @@ function plqNext(){if(!PLQ||plqLeft()<1)return;if(!SER.port){toast('Laser non co
 function plqStop(){modal('Arrêter la série ?',`<p style="margin:0">${PLQ.done} plaque${plS(PLQ.done)} sur ${PLQ.total}. Le décompte sera remis à zéro.${SER.job?' La plaque en cours continue jusqu\'au bout.':''}</p>`,[{t:'Garder la série'},{t:'Arrêter la série',pri:1,fn:()=>{PLQ=null;if(SER.job)SER.job.plq=false;S.job.plates=1;savePlq();autosave();renderSide()}}])}
 function plqRedo(){if(!PLQ||!PLQ.done)return;PLQ.done--;PLQ.ts.pop();savePlq();renderSide();toast(`Plaque ${PLQ.done+1} à refaire`)}
 /* ce qui s'affiche à la fin d'un travail */
-function afterJob(j,dt){let end=false,mid=false;if(j.plq&&PLQ){PLQ.done++;PLQ.ts.push(dt);end=plqLeft()<1;mid=!end;savePlq();log(end?`Série terminée : ${PLQ.total} plaques`:`Plaque ${PLQ.done} sur ${PLQ.total} terminée, il en reste ${plqLeft()}`)}
+function afterJob(j,dt){jobBar();if(ALERT.son)endRing();let end=false,mid=false;if(j.plq&&PLQ){PLQ.done++;PLQ.ts.push(dt);end=plqLeft()<1;mid=!end;savePlq();log(end?`Série terminée : ${PLQ.total} plaques`:`Plaque ${PLQ.done} sur ${PLQ.total} terminée, il en reste ${plqLeft()}`)}
  const P=PLQ;if(end){PLQ=null;S.job.plates=1;savePlq();autosave();renderSide()}
  BILAN.last={names:j.layers||[],t:Date.now()};if(!$('#modal').hidden){if(mid)toast(`Plaque ${P.done} sur ${P.total} terminée`);else if(end)toast(`Les ${P.total} plaques sont terminées`);return}
  const avg=P?P.ts.reduce((a,b)=>a+b,0)/P.ts.length:0,ask=BILAN.on&&(!mid||P.done===1)&&bilanRows().length>0,bl=ask?`<div class="card" style="margin:0;display:grid;gap:10px"><b>Le résultat ?</b>${bilanBody()}</div>`:'';
  if(mid){modal(`Plaque ${P.done} terminée`,`<div class="pqn"><b>${plqLeft()}</b><span>plaque${plS(plqLeft())} à faire sur ${P.total}</span></div>${plqDots()}<p class="muted" style="margin:0">Environ ${fmtT(avg*plqLeft())} de gravure restante. Attends que la fumée soit évacuée, retire la plaque et pose la suivante au même endroit.</p>${bl}<label class="chk"><input type="checkbox" id="pqOk"> La nouvelle plaque est en place</label>`,
   [{t:'Plus tard'},{t:'Refaire celle-ci',fn:()=>{plqRedo()}},{t:`Lancer la plaque ${P.done+1}`,pri:1,fn:()=>{if(!$('#pqOk').checked){toast('Coche d\'abord « La nouvelle plaque est en place »');return false}bilanApply();if(P.sig!==plqSig()&&bilanChanged)P.sig=plqSig();setTimeout(plqNext,50)}}]);bilanWire();return}
  if(end){modal(`Les ${P.total} plaques sont terminées`,`${`<div class="pq">${P.total<=60?'<i class="ok"></i>'.repeat(P.total):''}</div>`}<p style="margin:0">Temps de gravure : ${fmtT(P.ts.reduce((a,b)=>a+b,0))}, soit ${fmtT(avg)} par plaque.</p>${bl}`,[{t:'Terminé',pri:1,fn:()=>{bilanApply()}}]);bilanWire();return}
- if(ask){modal('Travail terminé',`<p class="muted" style="margin:0">Durée : ${fmtT(dt)}. Dis comment c'est : Faisceau propose la correction pour la prochaine fois.</p>${bilanBody()}<label class="chk"><input type="checkbox" id="blN"> Ne plus demander après chaque travail</label>`,[{t:'Passer',fn:()=>{bilanOff()}},{t:'Enregistrer',pri:1,fn:()=>{bilanOff();bilanApply()}}]);bilanWire()}}
+ if(ask){modal('Travail terminé',`<div class="pqn"><b>${clk(dt)}</b><span>de gravure</span></div><p class="muted" style="margin:0">Dis comment c'est : Faisceau propose la correction pour la prochaine fois.</p>${bilanBody()}<label class="chk"><input type="checkbox" id="blN"> Ne plus demander après chaque travail</label>`,[{t:'Passer',fn:()=>{bilanOff()}},{t:'Enregistrer',pri:1,fn:()=>{bilanOff();bilanApply()}}]);bilanWire()}else endDialog(j,dt)}
 
 /* ----- 2. bilan après travail ----- */
 const BILAN={on:lsGet('faisceau.bilan',true)!==false,last:null};let bilanChanged=false;const bilanOff=()=>{if($('#blN')?.checked){BILAN.on=false;lsSet('faisceau.bilan',false);toast('Bilan automatique coupé · Outils laser › Bilan du dernier travail')}};
@@ -4112,6 +4133,66 @@ function goBtn(){const b=$('#goB'),r=!!(SER.job||SER.base);if(b.dataset.r===Stri
 function goAct(){if(SER.job||SER.base){act('stop');return}if(!jobObjs().length){toast('Rien à graver : dessine ou ouvre un projet');return}if(!SER.port){TAB='laser';renderSide();toast('Connecte d\'abord le laser, dans le panneau de droite');return}checkDialog(()=>runJob(true))}
 window.goBtn=goBtn;goBtn();themeBtn();
 {const g=GUIDE.find(g=>g.id==='start');g.h+=`<p><b>Barre du haut</b></p><ul><li>Les icônes : accueil, nouveau, ouvrir, enregistrer, importer, annuler, rétablir. Laisse la souris dessus pour lire leur nom.</li><li><b>Démarrer</b> affiche le contrôle avant départ, puis lance le travail. Pendant la gravure, il devient <b>Arrêter</b>.</li><li>La lune ou le soleil passe en mode nuit ou jour. Sans choix de ta part, Faisceau suit Windows.</li></ul>`;SYN.theme='nuit jour sombre clair couleur apparence'}
+
+
+/* ================= 3.8 : planche et cadrage, chrono, alerte de fin ================= */
+/* ----- planche posée sur le plateau : coin et taille, mesurés depuis l'origine machine ----- */
+const plank=()=>S.plank||(S.plank={on:false,x:0,y:0,w:300,h:200}),plkW=()=>{const P=plank();return{x0:P.x,x1:P.x+P.w,y0:S.mach.origin==='bl'?S.bed.h-P.y-P.h:P.y,y1:S.mach.origin==='bl'?S.bed.h-P.y:P.y+P.h}};
+function plkFit(){const o=jobObjs();if(!o.length)return null;const b=jobBox(),w=b.x1-b.x0,h=b.y1-b.y0,P=plank(),abs=S.job.mode==='abs',q=plkW(),m=abs?{g:b.x0-q.x0,d:q.x1-b.x1,ar:b.y0-q.y0,av:q.y1-b.y1}:null,size=w<=P.w+.01&&h<=P.h+.01;return{w,h,m,size,rot:!size&&h<=P.w&&w<=P.h,ok:size&&(!abs||Math.min(...Object.values(m))>=-.01),abs}}
+const mmF=v=>String(Math.round(v*10)/10).replace('.',','),SIDE={g:'à gauche',d:'à droite',ar:'à l\'arrière',av:'à l\'avant'};
+function plkText(F){if(!F)return'';const t=`Dessin ${mmF(F.w)} × ${mmF(F.h)} mm`;if(!plank().on)return t;if(F.ok)return`<b style="color:var(--ok)">Le dessin rentre dans la planche.</b><br>${t}`+(F.m?` · marges : gauche ${mmF(F.m.g)}, droite ${mmF(F.m.d)}, avant ${mmF(F.m.av)}, arrière ${mmF(F.m.ar)} mm`:' · la place exacte dépend de l\'endroit où tu poses la tête : fais le cadrage');
+ if(!F.size)return`<b style="color:var(--danger)">Le dessin est trop grand pour la planche.</b><br>${t}${F.rot?' · il rentre si tu le tournes de 90°':''}`;return`<b style="color:var(--danger)">Le dessin dépasse de la planche</b> ${Object.entries(F.m).filter(([,v])=>v<-.01).map(([k,v])=>`de ${mmF(-v)} mm ${SIDE[k]}`).join(' et ')}.<br>${t}`}
+function plkCenter(){const F=plkFit();if(!F||!F.size)return;const b=jobBox(),q=plkW(),dx=(q.x0+q.x1-b.x0-b.x1)/2,dy=(q.y0+q.y1-b.y0-b.y1)/2;mark();for(const o of S.objs){o.x+=dx;o.y+=dy}changed()}
+function plkDraw(){const P=S.plank;if(!P||!P.on)return;const q=plkW();ctx.save();ctx.fillStyle='rgba(226,196,146,.38)';ctx.strokeStyle='#a9793d';ctx.lineWidth=1.5/V.s;ctx.fillRect(q.x0,q.y0,P.w,P.h);ctx.strokeRect(q.x0,q.y0,P.w,P.h);ctx.restore()}
+/* ----- cadrage : la tête fait le tour du dessin ----- */
+const FRM={loop:false,t:0};
+function framePts(kind){const tm=machXf();if(kind==='hull'){const h=hull(jobObjs().flatMap(objPts));h.push(h[0]);return h.map(p=>tm(...p))}const b=jobBox();return[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1],[b.x0,b.y0]].map(p=>tm(...p))}
+const framePw=()=>Math.max(1,Math.round(S.mach.smax*clamp(+S.job.framePw||1,.5,5)/100));
+function sendFrame(pts,stay){const cur=S.job.mode==='cur',low=S.job.frameLow,L=['G21'];if(cur)L.push('G92 X0 Y0');L.push('G90',`G0 X${n3(pts[0][0])} Y${n3(pts[0][1])}`);if(low){L.push(`M3 S${framePw()}`);for(const p of pts.slice(1))L.push(`G1 X${n3(p[0])} Y${n3(p[1])} F3000`);if(stay)L.push('G1 X'+n3(pts[0][0]+.01)+' F600','G4 P3');L.push('M5')}else{for(const p of pts.slice(1))L.push(`G0 X${n3(p[0])} Y${n3(p[1])}`);if(stay)L.push('G4 P3')}if(cur)L.push('G0 X0 Y0','G92.1');for(const l of L)send(l)}
+function frameReady(){if(!SER.port){toast('Connecte d\'abord le laser (onglet Laser)');return false}if(SER.job||SER.base){toast('Un travail est en cours');return false}if(!jobObjs().length){toast('Rien à cadrer');return false}return true}
+function frameStop(){FRM.loop=false;clearInterval(FRM.t);frameUI()}
+function frameLoop(kind){if(FRM.loop){frameStop();toast('Le tour en cours se termine');return}if(!frameReady())return;FRM.loop=true;sendFrame(framePts(kind));FRM.t=setInterval(()=>{if(!FRM.loop||!SER.port||SER.job||SER.base||!$('#fmC')){frameStop();return}if(!SER.q.length&&!SER.inflight.length)sendFrame(framePts($('#fmK').value))},150);frameUI()}
+function frameUI(){const b=$('#fmL');if(b){b.textContent=FRM.loop?'Arrêter la boucle':'Tourner en boucle';b.classList.toggle('dan',FRM.loop)}}
+function frameDialog(){if(!jobObjs().length){toast('Dessine ou ouvre d\'abord un projet');return}const P=plank(),st=stock().filter(q=>+q.w>0&&+q.h>0),c=SER.port?'':'disabled',N=(id,l,v,a='')=>field(l,`<input type="number" id="${id}" value="${v}" step="1" ${a}>`);
+ modal('Cadrer et vérifier la planche',`<div class="ph"><div class="phv"><canvas id="fmC" width="620" height="500"></canvas><div id="fmI"></div></div><div class="phc"><label class="chk"><input type="checkbox" id="fmO" ${P.on?'checked':''}> Afficher ma planche</label>
+ ${st.length?field('Prendre dans mon stock',`<select id="fmS"><option value="">Choisir…</option>${st.map((q,i)=>`<option value="${i}">${esc(q.n||q.m||'Plaque')} · ${q.w} × ${q.h} mm</option>`).join('')}</select>`):''}
+ <div class="f2">${N('fmW','Largeur mm',P.w,'min="1"')}${N('fmH','Profondeur mm',P.h,'min="1"')}</div><div class="f2">${N('fmX','Depuis la gauche mm',P.x)}${N('fmY',S.mach.origin==='bl'?'Depuis l\'avant mm':'Depuis l\'arrière mm',P.y)}</div>
+ <button type="button" id="fmM">Centrer le dessin sur la planche</button><hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
+ ${SER.port?'':'<p class="muted" style="margin:0"><b>Laser non connecté :</b> tu peux vérifier la planche ici, puis connecter le laser pour cadrer.</p>'}
+ ${field('Contour à suivre','<select id="fmK"><option value="box">Rectangle autour du dessin</option><option value="hull">Au plus près du dessin</option></select>')}
+ <div class="f2"><label class="chk"><input type="checkbox" id="fmP" ${S.job.frameLow?'checked':''}> Point laser visible</label>${field('Puissance du point %',`<input type="number" id="fmQ" min="0.5" max="5" step="0.5" value="${S.job.framePw||1}">`)}</div>
+ <div class="btns"><button type="button" id="fmT" class="pri" ${c}>Faire un tour</button><button type="button" id="fmL" ${c}>Tourner en boucle</button></div>
+ <div class="btns">${[['0','Coin arr. gauche'],['1','Coin arr. droit'],['3','Coin av. gauche'],['2','Coin av. droit']].map(([k,t])=>`<button type="button" data-fc="${k}" ${c}>${t}</button>`).join('')}</div>
+ <details><summary>Mesurer la planche avec la tête</summary><div style="display:grid;gap:8px;margin-top:8px"><p class="muted" style="margin:0;font-size:13px">Amène la tête au-dessus d'un coin de la planche, puis enregistre-le. Fais pareil pour le coin opposé.</p><div style="display:flex;gap:12px;align-items:center"><div class="jog"><span></span><button type="button" data-fj="0,1" ${c} aria-label="Reculer">↑</button><span></span><button type="button" data-fj="-1,0" ${c} aria-label="Gauche">←</button><span></span><button type="button" data-fj="1,0" ${c} aria-label="Droite">→</button><span></span><button type="button" data-fj="0,-1" ${c} aria-label="Avancer">↓</button><span></span></div>${field('Pas mm','<select id="fmJ"><option>1</option><option selected>10</option><option>50</option></select>')}</div><div class="btns"><button type="button" data-fp="a" ${c}>1er coin ici</button><button type="button" data-fp="b" ${c}>Coin opposé ici</button></div></div></details>
+ <p class="muted" style="margin:0;font-size:13px">Point visible : porte tes lunettes et garde un œil sur la planche. Un point trop fort ou immobile peut marquer un bois clair.</p></div></div>`,[{t:'Fermer',fn:()=>{frameStop()}},{t:'Passer au contrôle et démarrer',pri:1,fn:()=>{frameStop();setTimeout(goAct,60)}}],true);
+ const cv=$('#fmC'),x=cv.getContext('2d'),v=(i,d)=>{const q=$('#'+i).value;return q===''||!Number.isFinite(+q)?d:+q};let first=null;
+ const upd=()=>{Object.assign(P,{on:$('#fmO').checked,w:Math.max(1,v('fmW',P.w)),h:Math.max(1,v('fmH',P.h)),x:v('fmX',P.x),y:v('fmY',P.y)});S.job.frameLow=$('#fmP').checked;S.job.framePw=clamp(v('fmQ',1),.5,5);autosave();req();const F=plkFit(),b=jobBox(),q=plkW(),x0=Math.min(0,b.x0),y0=Math.min(0,b.y0),x1=Math.max(S.bed.w,b.x1),y1=Math.max(S.bed.h,b.y1),k=Math.min((cv.width-24)/(x1-x0),(cv.height-24)/(y1-y0));
+  x.setTransform(1,0,0,1,0,0);x.fillStyle=cssColor('--panel2');x.fillRect(0,0,cv.width,cv.height);x.setTransform(k,0,0,k,cv.width/2-(x0+x1)/2*k,cv.height/2-(y0+y1)/2*k);x.fillStyle='#fff';x.strokeStyle='#9aa3a6';x.lineWidth=1/k;x.fillRect(0,0,S.bed.w,S.bed.h);x.strokeRect(0,0,S.bed.w,S.bed.h);if(P.on){x.fillStyle='#ecd7b1';x.strokeStyle='#a9793d';x.lineWidth=2/k;x.fillRect(q.x0,q.y0,P.w,P.h);x.strokeRect(q.x0,q.y0,P.w,P.h)}
+  for(const o of jobObjs())try{if(o.t==='img'){x.fillStyle='rgba(80,80,80,.35)';x.fillRect(o.x,o.y,o.w,o.h)}else{x.strokeStyle=PAL[o.layer];x.lineWidth=1.2/k;x.stroke(p2d(wpaths(o)))}}catch(e){}
+  x.setLineDash([6/k,4/k]);x.lineWidth=2/k;x.strokeStyle=P.on&&F&&!F.ok?'#c8202a':'#2f6073';x.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);x.setLineDash([]);$('#fmI').innerHTML=plkText(F);$('#fmM').disabled=!(P.on&&F&&F.size&&S.job.mode==='abs')};
+ $('#dlg').addEventListener('input',e=>{if(/^fm[WHXY]$/.test(e.target.id))$('#fmO').checked=true;if(e.target.id==='fmS'&&e.target.value!==''){const q=st[+e.target.value];$('#fmW').value=q.w;$('#fmH').value=q.h;$('#fmO').checked=true}upd()});
+ $('#fmM').onclick=()=>{plkCenter();upd()};$('#fmT').onclick=()=>{if(frameReady()&&!FRM.loop)sendFrame(framePts($('#fmK').value))};$('#fmL').onclick=()=>frameLoop($('#fmK').value);
+ $('#dlg').addEventListener('click',e=>{const d=(e.target.closest('button')||{dataset:{}}).dataset;if(d.fc!=null){if(frameReady()){frameStop();sendFrame([framePts('box')[+d.fc]],true)}}else if(d.fj){const[a,b]=d.fj.split(',').map(Number),o=JOG.step;JOG.step=+$('#fmJ').value;jog(a,b);JOG.step=o}
+  else if(d.fp){if(!SER.wpos){toast('Position de la tête inconnue');return}const[px,py]=SER.wpos;if(d.fp==='a'){first=[px,py];$('#fmX').value=r2(px);$('#fmY').value=r2(py);toast('1er coin enregistré')}else{const f=first||[P.x,P.y];$('#fmX').value=r2(Math.min(f[0],px));$('#fmY').value=r2(Math.min(f[1],py));$('#fmW').value=r2(Math.max(1,Math.abs(px-f[0])));$('#fmH').value=r2(Math.max(1,Math.abs(py-f[1])));toast('Planche mesurée')}$('#fmO').checked=true;upd()}});
+ upd()}
+/* ----- chrono : temps passé, temps restant, heure de fin ----- */
+/* poids de chaque ligne en secondes : l'avancement suit le temps, pas le nombre de lignes */
+function lineWeights(L){const M=S.mach,acc=Math.max(10,M.accel),W=new Float64Array(L.length+1);let x=0,y=0,g=0,f=1000,t=0,ux=0,uy=0,abs=true;for(let i=0;i<L.length;i++){const l=L[i],G=/^G0*([0-3])(?!\d)/.exec(l);if(/G91(?!\.)/.test(l))abs=false;if(/G90(?!\.)/.test(l))abs=true;const F=/F([\d.]+)/.exec(l);if(F)f=+F[1]||f;if(/^G4/.test(l)){t+=+(/P([\d.]+)/.exec(l)||[0,0])[1]}else if(G||/^[XY]/.test(l)){if(G)g=+G[1];const X=/X(-?[\d.]+)/.exec(l),Y=/Y(-?[\d.]+)/.exec(l),nx=X?(abs?+X[1]:x+ +X[1]):x,ny=Y?(abs?+Y[1]:y+ +Y[1]):y,dx=nx-x,dy=ny-y;let d=Math.hypot(dx,dy);if(d>0){const v=Math.max(1,(g?Math.min(f,M.rapid):M.rapid)/60),a=dx/d,b=dy/d,turn=ux*a+uy*b;if(g>1){const I=+(/I(-?[\d.]+)/.exec(l)||[0,0])[1],J=+(/J(-?[\d.]+)/.exec(l)||[0,0])[1],r=Math.hypot(I,J);if(r>0){let w=Math.atan2(ny-y-J,nx-x-I)-Math.atan2(-J,-I);if(g===3&&w<0)w+=2*Math.PI;if(g===2&&w>0)w-=2*Math.PI;d=Math.max(d,Math.abs(w)*r)}}t+=d/v;if(turn<.7)t+=v/acc*(1-Math.max(0,turn))*.5;ux=a;uy=b}x=nx;y=ny}W[i+1]=t}return W}
+const jobEl=j=>(Date.now()-j.t0-(j.holdT||0)-(j.holdAt?Date.now()-j.holdAt:0))/1000,jobFrac=j=>{const W=j.w;return W&&W[W.length-1]>0?clamp(W[Math.min(j.acked,W.length-1)]/W[W.length-1],0,1):j.acked/Math.max(1,j.total)};
+function jobRem(j){const el=jobEl(j),f=jobFrac(j),base=(j.w?j.w[j.w.length-1]:j.est||0)*(j.k0||1),a=base*(1-f),b=f>.01?el/f-el:a,m=clamp(f*4,0,1);return Math.max(0,a*(1-m)+b*m)}
+const clk=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,q=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${q}`:`${m}:${q}`},hm=d=>d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+let jbEl=null;function jobBar(){const j=SER.job;if(!j){if(jbEl){jbEl.remove();jbEl=null;if(flowEl)flowEl.style.display=''}return}if(!jbEl){jbEl=document.createElement('div');jbEl.className='jb';jbEl.setAttribute('role','status');jbEl.setAttribute('aria-live','off');jbEl.innerHTML='<div class="jt"><b></b><span></span></div><div class="jn"><div><small>Temps passé</small><b data-j="el"></b></div><div><small>Reste environ</small><b data-j="rem"></b></div><div><small>Fin vers</small><b data-j="end"></b></div></div><div class="bar"><i></i></div><div class="btns"><button type="button" data-a="pause"></button><button type="button" data-a="stop" class="dan">Arrêter</button></div>';jbEl.addEventListener('pointerdown',e=>e.stopPropagation());jbEl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){act(b.dataset.a);setTimeout(jobBar,250)}});stage.appendChild(jbEl);if(flowEl)flowEl.style.display='none'}
+ const hold=/^Hold/.test(SER.state||''),f=jobFrac(j),rem=jobRem(j),q=k=>jbEl.querySelector(`[data-j=${k}]`);jbEl.querySelector('.jt b').textContent=j.name;jbEl.querySelector('.jt span').textContent=hold?'En pause'+(j.holdAt?' depuis '+clk((Date.now()-j.holdAt)/1000):''):Math.floor(f*100)+' %';q('el').textContent=clk(jobEl(j));q('rem').textContent=clk(rem);q('end').textContent=hold?'—':hm(new Date(Date.now()+rem*1000));jbEl.querySelector('.bar i').style.width=f*100+'%';const b=jbEl.querySelector('.btns button');if(b.dataset.a!==(hold?'resume':'pause')||!b.textContent){b.dataset.a=hold?'resume':'pause';b.textContent=hold?'Reprendre':'Pause';b.className=hold?'pri':''}
+ const t=$('#jtxt'),i=$('#jprog');if(t)t.textContent=`${clk(jobEl(j))} passé · reste ${clk(rem)}`;if(i)i.style.width=f*100+'%'}
+setInterval(jobBar,500);
+/* ----- fin de travail : on ne peut pas la rater ----- */
+const TITLE0=document.title;function endRing(){const n=ALERT.rep?12:1;let k=0;clearInterval(endRing.t);const go=()=>{beep('fin');k++;if(k>=n)endStop(true)};document.title='✓ Terminé · Faisceau';go();if(n>1)endRing.t=setInterval(go,k<1?0:15000)}
+function endStop(keep){clearInterval(endRing.t);endRing.t=0;if(!keep)document.title=TITLE0}
+for(const ev of['pointerdown','keydown'])document.addEventListener(ev,()=>{if(endRing.t||document.title!==TITLE0)endStop();if(ACTX&&ACTX.state==='suspended')ACTX.resume()},true);
+/* le son doit être autorisé par un clic : on l'ouvre dès qu'on lance un travail */
+function soundReady(){try{ACTX=ACTX||new(window.AudioContext||window.webkitAudioContext)();if(ACTX.state==='suspended')ACTX.resume()}catch(e){}}
+function endDialog(j,dt){const est=(j.est||(j.w?j.w[j.w.length-1]:0))*(j.k0||1),n=j.holdT||0;modal('Travail terminé',`<div class="pqn"><b>${clk(dt)}</b><span>de gravure${n>5000?`, plus ${clk(n/1000)} de pause`:''}</span></div><p class="muted" style="margin:0">${esc(j.name)}${est>5?` · durée prévue : ${clk(est)}`:''}. Attends que la fumée soit évacuée avant d'ouvrir ou de retirer la pièce.</p>`,[{t:'Terminé',pri:1}])}
+{const at=GUIDE.findIndex(g=>g.id==='air');GUIDE.splice(at,0,{id:'frame',t:'Cadrer, planche et chrono',h:`<ul><li><b>Cadrer</b> (en haut, à côté de Démarrer, ou dans l'onglet Laser) : indique la taille et la place de ta planche. Faisceau dit si le dessin rentre, avec les marges, et peut le centrer.</li><li><b>Faire un tour</b> ou <b>Tourner en boucle</b> : la tête suit le contour du dessin. Coche « Point laser visible » pour voir le tracé sur le bois, avec tes lunettes.</li><li>Les quatre boutons <b>Coin</b> envoient la tête 3 secondes sur chaque coin du dessin.</li><li><b>Mesurer la planche avec la tête</b> : pointe deux coins opposés, Faisceau en déduit la taille et la place.</li><li><b>Pendant la gravure</b> : temps passé, temps restant et heure de fin en haut à droite du plateau.</li><li><b>À la fin</b> : une sonnerie. Pour qu'elle se répète toutes les 15 secondes tant que tu n'as pas touché l'écran, ou pour changer le volume : Outils laser › Alertes de fin et de pause.</li><li><b>Ordre de passage</b> : chaque dessin est fini avant de passer au voisin, et toutes les gravures passent avant les découpes. Se change dans l'onglet Laser › Optimisation.</li></ul>`});SYN.frameDlg='cadre cadrage planche rentre contour bord point rouge position verifier';Object.assign(HELP,{'id:fmQ':'1 % suffit en général. Au-delà, le point peut marquer un bois clair.','id:fmO':'La planche apparaît sur le plateau, et le contrôle avant départ te prévient si le dessin dépasse.'});SIMPLE.push('frameDlg')}
 
 /* ================= démarrage ================= */
 {const q=document.querySelector('.sp-v');if(q)q.textContent='Version '+APP_VERSION}

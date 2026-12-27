@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 3.8
+- Cadrer : bouton en haut, planche affichée, marges, centrage, tour en boucle et coins.
+- Trajets : chaque dessin est fini avant de passer au voisin, beaucoup moins de déplacements à vide.
+- Chrono pendant la gravure : temps passé, temps restant, heure de fin.
+- Sonnerie de fin plus nette, avec rappel répété en option.
+
 ## 3.7
 - Nouvelle apparence : barre d'icônes, panneaux flottants, bleu pétrole plus doux.
 - Bouton jour / nuit en haut à droite.
