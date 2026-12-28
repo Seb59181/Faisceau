@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 3.16
+
+- Nouvel écran : le plateau occupe toute la fenêtre, les outils et les réglages sont posés dessus.
+- Trois modes : Dessiner, Régler, Graver. Chacun ne montre que ce qui sert.
+- Une petite barre suit la pièce choisie : dupliquer, centrer, miroir, répéter, supprimer.
+- Graver : contrôle avant départ (graveur, planche, réglages) et durée estimée. Temps restant, Pause et Arrêter restent visibles dans tous les modes.
+- Un seul menu pour toutes les autres fonctions, avec la recherche à côté.
+- Calques en cartes, avec des noms clairs (« Trait bleu », « Découpe noire ») au lieu de C01. Seules les couleurs utilisées sont affichées.
+- L'orange est réservé au laser. Un bouton masque tous les panneaux.
+- L'ancienne disposition reste disponible dans Paramètres › Affichage.
+
 ## 3.15.3
 
 - Faisceau s'ouvre directement sur le plateau, sans écran de démarrage.
