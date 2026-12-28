@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 3.15.2
+
+- Fichiers LightBurn : les textes placés dans un groupe arrivent à leur vraie place.
+- Vitesse trop haute : ramenée au maximum de la machine, dans les calques, les sous-calques, le tableau des matériaux et les fichiers ouverts. Le maximum est lu à la connexion et peut être baissé dans Laser › Équipement.
+
 ## 3.15.1
 
 - Une planche réglée avant la 3.15 se recentre aussi quand on valide sa taille. Une planche placée à la main garde sa position.
