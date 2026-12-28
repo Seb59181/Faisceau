@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 3.17
+
+- Un seul tableau des matériaux : l'ancienne bibliothèque y est ajoutée toute seule, l'onglet Matériaux disparaît. Tout est dans Outils laser.
+- Coche verte « Parfait » : le réglage est daté et verrouillé. Elle se retire dès qu'une valeur change.
+- Cadenas sur chaque ligne : ni modification ni suppression tant qu'il est fermé. L'import d'une sauvegarde ne touche pas aux lignes verrouillées.
+- Dans le calque, sous le matériau : vert si le réglage est validé dans ce mode, orange s'il a changé depuis (avec un bouton pour remettre les valeurs validées), gris s'il n'est pas encore validé.
+- Choisir un matériau ne change jamais le mode du calque.
+- Après une gravure, un bouton « Parfait » dans le mode Graver, sans fenêtre à fermer.
+- Noms de matériaux affichés en entier, filtre « Validés seulement », historique des réglages validés.
+- Test matériau : clique la plus belle case pour enregistrer ses valeurs.
+- Après une découpe, Faisceau propose de retirer la plaque du stock et de garder la chute.
+- « Mes motifs » est dans le menu Générateurs.
+
 ## 3.16
 
 - Nouvel écran : le plateau occupe toute la fenêtre, les outils et les réglages sont posés dessus.
