@@ -1,5 +1,9 @@
 # Nouveautés
 
+## 3.15.1
+
+- Une planche réglée avant la 3.15 se recentre aussi quand on valide sa taille. Une planche placée à la main garde sa position.
+
 ## 3.15
 
 - Planche centrée par défaut, position X et Y affichée. Cadenas pour la glisser à la souris avec ses pièces. Surface libre et plus grand rectangle libre.

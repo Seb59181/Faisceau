@@ -2972,7 +2972,7 @@ function importFai(d,fname){if(!d||d.format!=='faisceau-sauvegarde')throw new Er
 }
 
 /* ================= v3 : version, stockage, matériaux par calque, contrôle, imbrication, stock ================= */
-const APP_VERSION='3.15';
+const APP_VERSION='3.15.1';
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('faisceau',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}};
@@ -4171,7 +4171,7 @@ function frameDialog(){if(!jobObjs().length){toast('Dessine ou ouvre d\'abord un
   x.setTransform(1,0,0,1,0,0);x.fillStyle=cssColor('--panel2');x.fillRect(0,0,cv.width,cv.height);x.setTransform(k,0,0,k,cv.width/2-(x0+x1)/2*k,cv.height/2-(y0+y1)/2*k);x.fillStyle='#fff';x.strokeStyle='#9aa3a6';x.lineWidth=1/k;x.fillRect(0,0,S.bed.w,S.bed.h);x.strokeRect(0,0,S.bed.w,S.bed.h);if(P.on){x.fillStyle='#ecd7b1';x.strokeStyle='#a9793d';x.lineWidth=2/k;x.fillRect(q.x0,q.y0,P.w,P.h);x.strokeRect(q.x0,q.y0,P.w,P.h)}
   for(const o of jobObjs())try{if(o.t==='img'){x.fillStyle='rgba(80,80,80,.35)';x.fillRect(o.x,o.y,o.w,o.h)}else{x.strokeStyle=PAL[o.layer];x.lineWidth=1.2/k;x.stroke(p2d(wpaths(o)))}}catch(e){}
   x.setLineDash([6/k,4/k]);x.lineWidth=2/k;x.strokeStyle=F&&!F.ok?'#c8202a':'#2f6073';x.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);x.setLineDash([]);$('#fmI').innerHTML=plkText(F);$('#fmI').className='fmi '+(F&&F.ok?'ok':'no');$('#fmM').disabled=!(F&&F.size&&S.job.mode==='abs')};
- $('#dlg').addEventListener('input',()=>upd());
+ $('#dlg').addEventListener('input',e=>{if(e.target.id==='fmX'||e.target.id==='fmY')P.man=true;upd()});
  $('#fmM').onclick=()=>{plkCenter();upd()};$('#fmT').onclick=()=>{if(frameReady()&&!FRM.loop)sendFrame(framePts($('#fmK').value))};$('#fmL').onclick=()=>frameLoop($('#fmK').value);
  $('#dlg').addEventListener('click',e=>{const d=(e.target.closest('button')||{dataset:{}}).dataset;if(d.pc!=null){$('#fmW').value=chips[+d.pc].w;$('#fmH').value=chips[+d.pc].h;{const q={w:chips[+d.pc].w,h:chips[+d.pc].h};plkHome(q);$('#fmX').value=q.x;$('#fmY').value=q.y}upd()}else if(d.fc!=null){if(frameReady()){frameStop();sendFrame([framePts('box')[+d.fc]],true)}}else if(d.fj){const[a,b]=d.fj.split(',').map(Number),o=JOG.step;JOG.step=+$('#fmJ').value;jog(a,b);JOG.step=o}
   else if(d.fp){if(!SER.wpos){toast('Position de la tête inconnue');return}const[px,py]=SER.wpos;if(d.fp==='a'){first=[px,py];$('#fmX').value=r2(px);$('#fmY').value=r2(py);toast('1er coin enregistré')}else{const f=first||[P.x,P.y];$('#fmX').value=r2(Math.min(f[0],px));$('#fmY').value=r2(Math.min(f[1],py));$('#fmW').value=r2(Math.max(1,Math.abs(px-f[0])));$('#fmH').value=r2(Math.max(1,Math.abs(py-f[1])));toast('Planche mesurée')}upd()}});
@@ -4328,7 +4328,7 @@ function progUpdate(){const P=PROG;if(!P||P.j!==SER.job||!SER.wpos)return;const 
 /* ================= v3.11 : planche toujours là, répartition, grille ================= */
 const fullBed=P=>P.x<=0&&P.y<=0&&P.w>=S.bed.w-.01&&P.h>=S.bed.h-.01;
 const POINT=Object.assign({on:true,p:5},lsGet('faisceau.point',{}));
-function plankKeep(){const P=plank(),k={x:P.x,y:P.y,w:P.w,h:P.h,free:P.free===true};lsSet('faisceau.planche',k);const l=lsGet('faisceau.planches',[]).filter(q=>q&&!(q.w===k.w&&q.h===k.h));if(!fullBed(P))l.unshift({w:k.w,h:k.h});lsSet('faisceau.planches',l.slice(0,5))}
+function plankKeep(){const P=plank(),k={x:P.x,y:P.y,w:P.w,h:P.h,free:P.free===true,man:P.man===true};lsSet('faisceau.planche',k);const l=lsGet('faisceau.planches',[]).filter(q=>q&&!(q.w===k.w&&q.h===k.h));if(!fullBed(P))l.unshift({w:k.w,h:k.h});lsSet('faisceau.planches',l.slice(0,5))}
 function plankChips(){const seen=new Set(),L=[];const add=(w,h,t)=>{w=+w;h=+h;if(!(w>0&&h>0))return;const k=w+'×'+h;if(seen.has(k))return;seen.add(k);L.push({w,h,t:t||`${mmF(w)} × ${mmF(h)}`})};for(const q of lsGet('faisceau.planches',[]))add(q.w,q.h);for(const q of stock())add(q.w,q.h,`${q.n||q.m||'Stock'} ${q.w} × ${q.h}`);L.length=Math.min(L.length,6);L.push({w:S.bed.w,h:S.bed.h,t:`Tout le plateau (${S.bed.w} × ${S.bed.h})`});return L}
 const chipHtml=L=>`<div class="chips">${L.map((q,i)=>`<button type="button" data-pc="${i}">${esc(q.t)}</button>`).join('')}</div>`;
 function plankAsk(after){const P=plank(),L=plankChips();const done=()=>{const w=+$('#paW').value,h=+$('#paH').value;if(!(w>0&&h>0)){toast('Entre une largeur et une profondeur');return false}plkSet(P,w,h);plankKeep();autosave();req();plkChip();if(after)setTimeout(after,40)};
@@ -4869,7 +4869,7 @@ const nidZ=()=>{const n=nid(),f=n.on?clamp(+n.f||0,0,Math.min(S.bed.w,S.bed.h)/3
 function plkHome(P){const z=nidZ();if(SCR.pos==='o'){const ok=P.w<=z.x1-z.x0&&P.h<=z.y1-z.y0;P.x=P.y=ok?z.f:0}else{P.x=r2(Math.max(0,(S.bed.w-P.w)/2));P.y=r2(Math.max(0,(S.bed.h-P.h)/2))}}
 const onPlk=()=>{const q=plkW();return S.objs.filter(o=>{const b=obb(o);return!o.lock&&b.x1>q.x0&&b.x0<q.x1&&b.y1>q.y0&&b.y0<q.y1})};
 /* change la planche ; ce qui est posé dessus la suit */
-function plkSet(P,w,h){const L=onPlk(),x=P.x,y=P.y,same=P.w===w&&P.h===h;if(L.length)mark();P.w=w;P.h=h;if(!same||SCR.pos==='o'||x+w>S.bed.w||y+h>S.bed.h)plkHome(P);const dx=P.x-x,dy=(P.y-y)*ysgn();for(const o of L){o.x+=dx;o.y+=dy}if(S.pins&&S.pins.length)pinAuto();if(L.length&&(dx||dy))changed()}
+function plkSet(P,w,h){const L=onPlk(),x=P.x,y=P.y,same=P.w===w&&P.h===h;if(L.length)mark();P.w=w;P.h=h;if(!same||P.man!==true){plkHome(P);P.man=false}const dx=P.x-x,dy=(P.y-y)*ysgn();for(const o of L){o.x+=dx;o.y+=dy}if(S.pins&&S.pins.length)pinAuto();if(L.length&&(dx||dy))changed()}
 /* ----- déplacer la planche et les ergots à la souris ----- */
 function plkGrab(w,e){const P=plank(),q=plkW();if(P.free!==true||fullBed(P)||e.shiftKey||w[0]<q.x0||w[0]>q.x1||w[1]<q.y0||w[1]>q.y1)return false;SEL.clear();DRAG={k:'plank',p0:w,x:P.x,y:P.y,L:onPlk().map(o=>({id:o.id,x:o.x,y:o.y})),pins:(S.pins||[]).map(p=>({...p})),done:false};cv.style.cursor='grabbing';renderSide();return true}
 function pinGrab(w){if(!S.pins||!S.pins.length)return false;const i=S.pins.findIndex(p=>hyp([p.x,p.y],w)<pinD().h/2);if(i<0)return false;DRAG={k:'pin',i,p0:w,o:{...S.pins[i]},done:false};cv.style.cursor='grabbing';return true}
@@ -4877,7 +4877,7 @@ function calMove(w,e){let dx=w[0]-DRAG.p0[0],dy=w[1]-DRAG.p0[1];if(!DRAG.done){i
  if(DRAG.k==='pin'){Object.assign(S.pins[DRAG.i],{x:r2(DRAG.o.x+dx),y:r2(DRAG.o.y+dy)});req();return}
  const P=plank(),z=nidZ(),t=e.altKey?0:7/V.s,sn=(v,L)=>{for(const c of L)if(Math.abs(v-c)<t)return c;return Math.round(v*2)/2};P.x=clamp(sn(DRAG.x+dx,[(S.bed.w-P.w)/2,z.x0,z.x1-P.w,0,S.bed.w-P.w]),-P.w+10,S.bed.w-10);P.y=clamp(sn(DRAG.y+dy*ysgn(),[(S.bed.h-P.h)/2,z.y0,z.y1-P.h,0,S.bed.h-P.h]),-P.h+10,S.bed.h-10);
  dx=P.x-DRAG.x;dy=(P.y-DRAG.y)*ysgn();for(const a of DRAG.L){const o=S.objs.find(q=>q.id===a.id);if(o){o.x=a.x+dx;o.y=a.y+dy}}if(S.pins)S.pins=DRAG.pins.map(p=>({x:p.x+dx,y:p.y+dy}));req()}
-function calUp(d){if(!d.done){renderSide();req();return}if(d.k==='pin'){const p=S.pins[d.i],m=pinBad(p);if(m)toast(m);changed();return}plankKeep();changed();const P=plank();toast(`Pose la planche à X ${mmF(P.x)}, Y ${mmF(P.y)} mm`)}
+function calUp(d){if(!d.done){renderSide();req();return}if(d.k==='pin'){const p=S.pins[d.i],m=pinBad(p);if(m)toast(m);changed();return}plank().man=true;plankKeep();changed();const P=plank();toast(`Pose la planche à X ${mmF(P.x)}, Y ${mmF(P.y)} mm`)}
 /* ----- ergots : la tête recouvre le bord de la planche, le laser ne doit pas passer dessus ----- */
 const cutSegs=(near)=>{const q=plkW(),out=[];for(const o of jobObjs()){if(o.t==='img'){const p=objPts(o);for(let i=0;i<p.length;i++)out.push({p:p[i],q:p[(i+1)%p.length]});continue}for(const w of wpaths(o)){const p=ring(w);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);if(near&&x0>q.x0+near&&x1<q.x1-near&&y0>q.y0+near&&y1<q.y1-near)continue;out.push({p:a,q:b})}}}return out};
 function pinBad(p,segs){const D=pinD(),z=nidZ(),q=plkW(),e=D.s/2;if(p.x-e<z.x0||p.x+e>z.x1||p.y-e<z.y0||p.y+e>z.y1)return'Cet ergot est sur le cadre : il ne peut pas s\'enfoncer';const ix=clamp(p.x,q.x0,q.x1),iy=clamp(p.y,q.y0,q.y1);if(Math.hypot(p.x-ix,p.y-iy)<e-.05)return'Cet ergot traverse la planche';const m=D.h/2+1.5;for(const s of segs||cutSegs(30))if(pDist(s,[p.x,p.y])<m)return'Un trait passe sur cet ergot : déplace-le, il fondrait';return''}
