@@ -213,6 +213,7 @@ func localMux(host string) http.Handler {
 	haRoutes(m, api)
 	windowRoutes(m, api)
 	projectRoutes(m, api)
+	storageRoutes(m, api)
 	m.HandleFunc("POST /api/config", api(1<<16, func(b []byte, _ *http.Request) any {
 		var q struct {
 			Set  bool `json:"set"`

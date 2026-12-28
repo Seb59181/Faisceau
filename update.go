@@ -77,6 +77,7 @@ type config struct {
 	Backup   string `json:"backup,omitempty"`
 	Note     string `json:"note,omitempty"`
 	Sync     string `json:"sync,omitempty"`
+	Store    string `json:"store,omitempty"` // dossier FAISCEAU des dessins
 	HaURL    string `json:"haUrl,omitempty"`
 	HaToken  string `json:"haToken,omitempty"` // chiffré par Windows
 }

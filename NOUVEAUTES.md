@@ -1,5 +1,18 @@
 # Nouveautés
 
+## 3.15
+
+- Planche centrée par défaut, position X et Y affichée. Cadenas pour la glisser à la souris avec ses pièces. Surface libre et plus grand rectangle libre.
+- Nid d'abeille : cadre métallique pris en compte, calage aux quatre coins, « Montrer la planche » avec le point laser, équerre de calage à découper avec ses cales.
+- Ergots de maintien : placés loin des traits, déplaçables, signalés en rouge si le laser passe dessus. « Répartir » les évite.
+- Panneaux de gauche et de droite repliables (F4). Étapes et étiquettes sous le plateau.
+- Panneau Laser en trois vues : Travail, Déplacer, Équipement. Pause, Reprendre et Arrêt toujours visibles. État de la machine en français.
+- Paramètres du logiciel (roue dentée) séparés de l'équipement.
+- Texte : aperçu en direct sur le plateau, épaisseur des lettres en mm, polices .ttf et .otf.
+- Boîtes : dimensions extérieures ou intérieures au choix, les deux sont affichées.
+- Stockage au choix : PC, MEGA, Google Drive, OneDrive, Dropbox ou autre dossier, avec FAISCEAU › MAQUETTES et PARAMETRES. Reprise complète sur un autre PC.
+- Un seul onglet peut être fermé. L'aperçu se ferme dès qu'on choisit un outil.
+
 ## 3.14
 
 - Courbes à poignées : nouvel outil Courbe, et « Rendre courbe » pour convertir un tracé ou un texte. L'outil Nœuds ajoute, retire et règle les poignées.

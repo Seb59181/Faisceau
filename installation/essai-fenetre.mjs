@@ -28,6 +28,7 @@ if (!out.ping.native || out.transfert !== 'ok' || out.motifs !== 'photo' || out.
 if (process.argv[2] === 'dessin') { // un dessin non enregistré : la fermeture doit poser la question
   await ev('document.querySelector("#dlg .foot button").click()'); await wait(600);
   await ev('document.querySelector("#modal").hidden||document.querySelector("#dlg .foot button").click()'); await wait(400);
+  for (let i = 0; i < 6; i++) { await ev('document.querySelector("#modal").hidden||document.querySelector("#dlg .foot button").click()'); await wait(500); } // question du dossier FAISCEAU au premier lancement
   await ev('document.querySelector("[data-tool=rect]").click()');
   const r = JSON.parse(await ev('(()=>{const q=document.querySelector("#stage canvas").getBoundingClientRect();return JSON.stringify([q.x+q.width/2,q.y+q.height/2])})()'));
   const m = (type, x, y) => cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });

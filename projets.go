@@ -47,6 +47,12 @@ func placeDir(place string) string {
 	if place != "drive" {
 		return projectDir()
 	}
+	if h := readConfig().Store; h != "" { // stockage choisi (3.15) ; vide s'il est débranché
+		if !isDir(filepath.Dir(h)) {
+			return ""
+		}
+		return filepath.Join(h, maqName)
+	}
 	for _, d := range driveDirs() {
 		return filepath.Join(d, "Faisceau", "Projets")
 	}
@@ -143,7 +149,7 @@ func projectRoutes(m *http.ServeMux, api func(int64, func([]byte, *http.Request)
 		Ver   string `json:"ver"`
 		Open  bool   `json:"open"`
 	}
-	const noDrive = "Google Drive n'est pas lancé sur ce PC"
+	const noDrive = "le dossier de stockage n'est pas disponible sur ce PC"
 	find := func(b []byte) (q ask, dir string, err any) {
 		json.Unmarshal(b, &q)
 		if dir = placeDir(q.Place); dir == "" {
@@ -161,7 +167,11 @@ func projectRoutes(m *http.ServeMux, api func(int64, func([]byte, *http.Request)
 			os.MkdirAll(d, 0o755)
 			openDir(d)
 		}
-		return map[string]any{"dir": projectDir(), "drive": placeDir("drive"), "files": listProjects()}
+		name := "Google Drive"
+		if h := readConfig().Store; h != "" {
+			name = storageName(h)
+		}
+		return map[string]any{"dir": projectDir(), "drive": placeDir("drive"), "driveName": name, "files": listProjects()}
 	}))
 	m.HandleFunc("POST /api/projsave", api(maxBackup, func(b []byte, r *http.Request) any {
 		v := r.URL.Query()

@@ -70,3 +70,38 @@ func pickFile(dir, name string) string {
 	}
 	return windows.UTF16ToString(buf)
 }
+
+type browseInfo struct {
+	owner, root uintptr
+	name, title *uint16
+	flags       uint32
+	fn, param   uintptr
+	image       int32
+}
+
+func pickFolder(title string) string {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	if windows.CoInitializeEx(0, windows.COINIT_APARTMENTTHREADED) == nil {
+		defer windows.CoUninitialize()
+	}
+	u := func(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
+	owner, _, _ := user32.NewProc("CreateWindowExW").Call(0x8|0x80, uintptr(unsafe.Pointer(u("STATIC"))), uintptr(unsafe.Pointer(u("Faisceau"))), 0x80000000, 200, 120, 1, 1, 0, 0, 0, 0)
+	if owner != 0 {
+		defer user32.NewProc("DestroyWindow").Call(owner)
+		user32.NewProc("SetForegroundWindow").Call(owner)
+	}
+	buf := make([]uint16, 32768)
+	bi := browseInfo{owner: owner, name: &buf[0], title: u(title), flags: 0x1 | 0x40} // dossiers réels, fenêtre redimensionnable avec « Nouveau dossier »
+	shell := windows.NewLazySystemDLL("shell32.dll")
+	id, _, _ := shell.NewProc("SHBrowseForFolderW").Call(uintptr(unsafe.Pointer(&bi)))
+	if id == 0 {
+		return ""
+	}
+	defer windows.CoTaskMemFree(unsafe.Pointer(id))
+	path := make([]uint16, 32768)
+	if r, _, _ := shell.NewProc("SHGetPathFromIDListW").Call(id, uintptr(unsafe.Pointer(&path[0]))); r == 0 {
+		return ""
+	}
+	return windows.UTF16ToString(path)
+}
