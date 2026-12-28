@@ -2,6 +2,7 @@
 param([string]$Ancienne, [string]$Version)
 $ErrorActionPreference = 'Stop'
 $d = Join-Path $env:TEMP 'maj-reelle'; New-Item $d -ItemType Directory -Force | Out-Null
+Start-Sleep 45 # GitHub met un moment à désigner la nouvelle version
 Invoke-WebRequest "https://github.com/Seb59181/Faisceau/releases/download/v$Ancienne/Faisceau.exe" -OutFile "$d\Faisceau.exe"
 Start-Process "$d\Faisceau.exe"
 $v = $null
