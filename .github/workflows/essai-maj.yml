@@ -1,0 +1,14 @@
+name: essai-maj
+on:
+  push:
+    branches: [essai-maj]
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ancienne: ['3.15', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./installation/essai-maj-reelle.ps1 -Ancienne ${{ matrix.ancienne }} -Version 3.15.1
