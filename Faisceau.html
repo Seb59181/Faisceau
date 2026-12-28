@@ -50,12 +50,32 @@ input[type=range]{padding:0;accent-color:var(--acc)}
 label{display:block}
 .muted{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* fenêtres : jamais plus hautes que l'écran */
+.dlg{max-height:calc(100dvh - 24px)}
+.dlg.fz1{width:min(1380px,calc(100vw - 24px))!important;gap:10px;padding:14px 18px}.dlg.fz1 .phv canvas,.dlg.fz1 canvas,.dlg.fz1 video{width:auto;max-width:100%;max-height:calc(100dvh - 250px);justify-self:center}
+.dlg.fz2 .ph{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.dlg.fz2 .phc{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;align-items:start}.dlg.fz2 .phc>.card{grid-row:span 3}.dlg.fz2>div:nth-child(2):not(:has(.ph)):not(:has(table)){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:9px 22px!important;align-items:start}
+.dlg.fz3{padding:10px 14px;gap:6px}.dlg.fz3 h2{font-size:16px}.dlg.fz3 input:not([type=checkbox]):not([type=range]):not([type=radio]),.dlg.fz3 select,.dlg.fz3 button:not(.hq){min-height:32px;height:32px;padding-top:0;padding-bottom:0}.dlg.fz3 .phc{gap:4px 16px}.dlg.fz3 .phv canvas,.dlg.fz3 video{max-height:calc(100dvh - 200px)}
+.dlg .foot{position:sticky;bottom:0;background:var(--panel)}
+/* carte de ville */
+.dlg.full{width:calc(100vw - 24px)!important;height:calc(100dvh - 24px);max-height:none;padding:0;gap:0;grid-template-rows:0 minmax(0,1fr) auto;overflow:hidden}.dlg.full h2{height:0;overflow:hidden;opacity:0;pointer-events:none}.dlg.full>div:nth-child(2){min-height:0}
+.dlg.full .foot{padding:12px 16px;border-top:1px solid var(--line);align-items:center;flex-wrap:nowrap}.dlg.full .foot>button{min-height:44px;white-space:nowrap}
+.cyw{position:relative;min-height:0;height:100%;overflow:hidden}.cyw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.cyl,.cyr{position:absolute;top:16px;max-height:calc(100% - 32px)}.cyl{left:16px;width:290px;display:grid;gap:10px;pointer-events:none}.cyl>*{pointer-events:auto}.cyr{right:16px;width:326px;overflow-y:auto;box-sizing:border-box}
+.cyf{background:var(--panel);border-radius:16px;padding:12px;box-shadow:0 6px 24px var(--sh)}.cyr>div{display:grid;gap:11px}.cyr>div[hidden]{display:none}.cyr .fl b{margin-left:6px;color:var(--ink)}.cyr input[type=range]{width:100%;margin:0}
+.cys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}.cys input{grid-column:1/-1}.cys button{white-space:nowrap}
+.cyst{display:grid;gap:8px}.cyst button{display:grid;gap:1px;text-align:left;justify-items:start;padding:9px 14px;min-height:54px;border:0;border-radius:14px;background:var(--panel);box-shadow:0 4px 16px var(--sh);font-size:15px}.cyst small{font-size:13px;color:var(--mute);font-weight:400}.cyst .on{background:var(--acc);color:var(--accink)}.cyst .on small{color:inherit}
+.cyz{display:grid;grid-template-columns:44px 44px 1fr;gap:6px;align-items:center;padding:8px}.cyz button{min-height:42px;font-size:20px;padding:0}.cyz span{font-size:12.5px;line-height:1.3;padding-left:4px}
+.cypk{width:100%;display:flex;gap:8px;align-items:center;justify-content:center}.cypk span{width:18px;height:18px;border-radius:5px;border:1px solid var(--line)}
+.cyh{display:flex;justify-content:space-between;align-items:center}
+.cye{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;gap:6px;text-align:center;color:var(--mute);width:280px;pointer-events:none}.cye[hidden]{display:none}.cye b{font-size:18px;color:var(--ink)}
+.cyi{position:absolute;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--panel);border-radius:12px;padding:10px 16px;font-size:15px;max-width:min(520px,60%);pointer-events:none}.cyi:empty{display:none}.cyi.bad{background:var(--danger);color:#fff}
+.cyb{flex:1;display:flex;align-items:center;gap:16px;min-width:0}.cyb #cyN{flex:1;min-width:0;font-size:15px}.cyb small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cyb .bad{color:var(--danger);font-weight:600}.cyt{font-size:17px;white-space:nowrap}
+.cyv{display:flex;background:var(--panel2);border-radius:12px;padding:3px}.cyv button{border:0;background:none;min-height:38px;padding:0 12px}.cyv .on{background:var(--hi);box-shadow:0 1px 4px var(--sh);font-weight:600}
+@media (max-width:1080px){.cyl{width:230px}.cyr{width:290px}.cyt{display:none}}
+.dlg.fz2>div:nth-child(2)>.card:has(canvas){grid-row:span 2}.dlg.fz1 .muted:has(+canvas){margin:0}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-live="polite" aria-label="Chargement de Faisceau"><div class="sp-in"><svg width="96" height="96" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="17" width="22" height="6" rx="1.5" fill="var(--wood)" stroke="var(--woodl)"/><path d="M13 2v13" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="17" r="2.6" fill="var(--acc)"/></svg>
-<div class="sp-t">Faisceau</div><div class="sp-v">Version 3.4</div><div class="sp-b"><i></i></div><div class="sp-s">Chargement… <span>cliquer pour passer</span></div></div></div>
-<script>(function(){var d=document.getElementById('splash'),t=setTimeout(go,5000);function go(){clearTimeout(t);if(!d)return;d.classList.add('out');var x=d;d=null;window.SPLASH_DONE=1;setTimeout(function(){x.remove()},400)}d.addEventListener('click',go);addEventListener('keydown',function k(e){if(d&&(e.key==='Escape'||e.key==='Enter'||e.key===' ')){go()}},true)})()</script>
 <style>
 .app{display:grid;grid-template-rows:52px auto minmax(0,1fr) 46px;height:100dvh}
 .top{display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
@@ -116,8 +136,7 @@ label{display:block}
 .ptabs .pt span{overflow:hidden;text-overflow:ellipsis}.ptabs .pt.on{color:var(--ink);border-color:var(--acc);font-weight:600}
 .ptabs .pt b{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;font-weight:400}.ptabs .pt b:hover{background:var(--panel2);color:var(--danger)}
 .ptabs button{min-height:0;height:28px;width:30px;padding:0;background:var(--panel);flex:none}
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity .4s}#splash.out{opacity:0;pointer-events:none}
-.sp-in{display:grid;justify-items:center;gap:6px;width:min(320px,80vw);text-align:center}.sp-t{font-size:40px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin-top:6px}.sp-v{color:var(--mute);font-size:15px;margin-bottom:14px}
+
 .sp-b{width:100%;height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.sp-b i{display:block;height:100%;width:100%;background:var(--acc);border-radius:99px;transform-origin:left;animation:spb 5s linear forwards}
 .sp-s{color:var(--mute);font-size:12.5px;margin-top:6px}.sp-s span{opacity:.7}@keyframes spb{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #tour{position:fixed;inset:0;z-index:40}#tour .tr-h{position:fixed;border-radius:10px;border:2px solid var(--acc);box-shadow:0 0 0 9999px rgb(10 12 16/.55);pointer-events:none;transition:all .25s}
@@ -963,7 +982,7 @@ function nearestPal(c){const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(c|
 
 /* ================= boîtes de dialogue ================= */
 let MODAL_BTNS=[];
-function modal(title,body,btns,wide){if(window.LIVEX){const f=window.LIVEX;window.LIVEX=null;f()}$('#modal').classList.remove('live');{const o=$('#dlg'),n=o.cloneNode(false);n.removeAttribute('style');o.replaceWith(n)}$('#dlg').style.width=wide?'min(1100px,100%)':'';$('#dlg').innerHTML=`<h2>${esc(title)}</h2><div style="display:grid;gap:10px">${body}</div><div class="foot">${btns.map((b,i)=>`<button data-mb="${i}" class="${b.pri?'pri':''}">${esc(b.t)}</button>`).join('')}</div>`;MODAL_BTNS=btns;$('#modal').hidden=false;addHelp($('#dlg'));setTimeout(()=>$('#dlg').querySelector('input,textarea,select')?.focus(),30)}
+function modal(title,body,btns,wide){if(window.LIVEX){const f=window.LIVEX;window.LIVEX=null;f()}$('#modal').classList.remove('live');{const o=$('#dlg'),n=o.cloneNode(false);n.removeAttribute('style');n.classList.remove('full','fz1','fz2','fz3');o.replaceWith(n)}$('#dlg').style.width=wide?'min(1100px,100%)':'';$('#dlg').innerHTML=`<h2>${esc(title)}</h2><div style="display:grid;gap:10px">${body}</div><div class="foot">${btns.map((b,i)=>`<button data-mb="${i}" class="${b.pri?'pri':''}">${esc(b.t)}</button>`).join('')}</div>`;MODAL_BTNS=btns;$('#modal').hidden=false;addHelp($('#dlg'));fitDlg();setTimeout(()=>$('#dlg').querySelector('input,textarea,select')?.focus(),30)}
 function closeModal(){$('#modal').hidden=true;$('#modal').classList.remove('live');if(window.LIVEX){const f=window.LIVEX;window.LIVEX=null;f()}}
 $('#modal').addEventListener('click',async e=>{if(e.target.id==='modal'){if(!e.target.classList.contains('live'))closeModal();return}const b=e.target.closest('[data-mb]');if(!b)return;const B=MODAL_BTNS[+b.dataset.mb];if(B.fn){const r=await B.fn();if(r===false)return}closeModal()});
 function panel(w,h,edges,t,fw,k){ // edges: [bas,droite,haut,gauche] 'm','f','p' ; renvoie points
@@ -1245,43 +1264,49 @@ function boxDialog(){const B={type:'closed',L:120,W:80,H:60,t:3,fw:10,k:.15,gap:
 function cityDialog(){
  const st={w:300,shape:'rect',margin:12,layers:3,step:1.6,widen:.3,minArea:6,tolR:40,tolW:45,road:[255,255,255],water:[170,211,223],base:true,waterMode:'cut',title:'',view:'res',pick:null};
  let im=null,src=null,G=null,res=null;const sel0=selObjs().find(o=>o.t==='img');if(sel0){im=IMGEL[sel0.src];src=S.imgs[sel0.src]}
- const sl=(k,l,mn,mx,sp)=>field(`${l} <span class="muted" id="cy_${k}">${st[k]}</span>`,`<input type="range" data-cy="${k}" min="${mn}" max="${mx}" step="${sp}" value="${st[k]}">`);
- const sw=c=>`rgb(${c.join(',')})`;
- modal('Carte de ville multicouche',`<div class="ph"><div class="phv"><canvas id="cyC" width="620" height="620" style="cursor:crosshair"></canvas>
-  <div class="btns"><button type="button" data-cv="src">Plan d'origine</button><button type="button" data-cv="mask">Zones détectées</button><button type="button" data-cv="res" class="pri">Rendu empilé</button><button type="button" data-cv="d3">Vue 3D</button></div><div class="muted" id="cyI">Importe une image de plan (capture OpenStreetMap, Google Maps sans libellés, Snazzy Maps…).</div></div>
-  <div class="phc"><div class="card" style="margin:0"><b>Source du plan</b>
-   <div style="display:flex;gap:6px"><input id="osA" placeholder="OpenStreetMap : adresse, ville ou « 50.637, 3.063 »"><button type="button" id="osGo" class="pri">Charger</button></div>
-   <div class="f3">${field('Zone (largeur en m)','<input type="number" id="osW" value="2000" step="100" min="200">')}${field('Format','<select id="osR"><option value="1">Carré</option><option value="1.333">4:3 paysage</option><option value="0.75">3:4 portrait</option><option value="1.5">3:2 paysage</option></select>')}${field('Rues','<select id="osD"><option value="1">Grands axes</option><option value="2" selected>+ rues de quartier</option><option value="3">Toutes (chemins)</option></select>')}</div>
-   <div class="f2">${field('Largeur mini des rues mm','<input type="number" id="osM" value="1.2" step="0.1" min="0.5">')}${field('Épaisseur des rues','<input type="number" id="osK" value="1" step="0.1" min="0.3" max="3">')}</div>
-   <div class="muted" style="font-size:12px">Données © contributeurs OpenStreetMap (ODbL) · fonctionne dans le fichier HTML ouvert sur ton PC (connexion Internet nécessaire).</div>
-   <button type="button" id="cyF">ou importer une image de plan…</button></div>
-  <div class="f2"><div><div class="fl">Couleur des routes</div><button type="button" id="cyPR" style="width:100%"><span id="cySR" style="display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;border:1px solid var(--line);background:${sw(st.road)}"></span> Cliquer sur le plan</button></div>
-   <div><div class="fl">Couleur de l'eau</div><button type="button" id="cyPW" style="width:100%"><span id="cySW" style="display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;border:1px solid var(--line);background:${sw(st.water)}"></span> Cliquer sur le plan</button></div></div>
-  <div class="f2">${sl('tolR','Tolérance routes',5,120,1)}${sl('tolW','Tolérance eau',5,120,1)}</div>
-  <div class="f3">${field('Largeur finale mm',`<input type="number" data-cy="w" value="${st.w}" min="50">`)}${field('Forme',`<select data-cy="shape"><option value="rect">Rectangle</option><option value="round">Coins arrondis</option><option value="circle">Cercle</option></select>`)}${field('Bordure mm',`<input type="number" data-cy="margin" value="${st.margin}" step="1">`)}</div>
-  <div class="f2">${sl('layers','Nombre de plaques',2,6,1)}${sl('step','Retrait entre plaques mm',.5,5,.1)}</div>
-  <div class="f2">${sl('widen','Élargir les routes mm',0,2,.05)}${sl('minArea','Ignorer les îlots < mm²',0,60,1)}</div>
-  ${field('Rivières et plans d\'eau',`<select data-cy="waterMode"><option value="cut">Découpées (à couler en résine sur le fond)</option><option value="engrave">Gravées sur le fond</option><option value="keep">Comme des îlots (non traitées)</option></select>`)}
-  <label class="chk"><input type="checkbox" data-cy="base" checked> Graver le plan détaillé sur la plaque du fond</label>
-  ${field('Titre gravé dans la bordure (facultatif)',`<input data-cy="title" placeholder="LILLE · 50°37′N 3°03′E">`)}
-  <p class="muted" style="margin:0;font-size:13px">Plaque 1 = réseau des routes (dessus). Les plaques suivantes rétrécissent les îlots pour créer les gradins. Dernière plaque = fond plein.</p></div></div>`,
- [{t:'Annuler'},{t:'Générer les plaques',pri:1,fn:()=>{if(!res){toast('Importe d\'abord une image de plan');return false}generate()}}],true);
- const dlg=$('#dlg'),cv=$('#cyC');let raf=0;const upd=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{compute();render()})};
- dlg.querySelectorAll('[data-cy]').forEach(i=>i.addEventListener('input',()=>{const k=i.dataset.cy;st[k]=i.type==='checkbox'?i.checked:(i.type==='number'||i.type==='range')?+i.value:i.value;const lb=$('#cy_'+k);if(lb)lb.textContent=i.value;upd()}));
- dlg.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{st.view=b.dataset.cv;dlg.querySelectorAll('[data-cv]').forEach(x=>x.classList.toggle('pri',x===b));render()});
+ const sw=c=>`rgb(${c.join(',')})`,num_=v=>String(v).replace('.',',');
+ modal('Carte de ville',cityUI(st,sw),[{t:'Annuler'},{t:'Générer les plaques',pri:1,fn:()=>{if(!res){toast('Charge d\'abord une ville ou une image de plan');return false}generate()}}],true);
+ let D=null,C=null,busy=0;$('#dlg').classList.add('full');
+ {const f=$('#dlg .foot'),e=document.createElement('div');e.className='cyb';e.innerHTML=`<b class="cyt">Carte de ville</b><span id="cyN"></span><span class="cyv" role="group" aria-label="Vue"><button type="button" data-cv="src">Plan</button><button type="button" data-cv="mask">Zones</button><button type="button" data-cv="res" class="on">Empilé</button><button type="button" data-cv="d3">3D</button></span>`;f.prepend(e)}
+ const dlg=$('#dlg'),cv=$('#cyC');let raf=0;const upd=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!cv.isConnected)return;compute();render();styleUI()})};
+ const styleUI=()=>dlg.querySelectorAll('[data-cs]').forEach(b=>b.classList.toggle('on',Object.entries(CITYP[b.dataset.cs][2]).every(([k,v])=>st[k]===v)));
+ const put=()=>dlg.querySelectorAll('[data-cy]').forEach(i=>{const v=st[i.dataset.cy];if(i.type==='checkbox')i.checked=v;else i.value=v;const l=$('#cy_'+i.dataset.cy);if(l)l.textContent=num_(v)});
+ dlg.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{Object.assign(st,CITYP[b.dataset.cs][2]);put();if(st.view==='src'||st.view==='mask')setV('res');upd();styleUI()});
+ dlg.querySelectorAll('[data-cg]').forEach(b=>b.onclick=()=>dlg.querySelectorAll('[data-cp]').forEach(q=>q.hidden=q.dataset.cp!==b.dataset.cg));
+ /* zone libre entre les réglages posés à gauche et à droite */
+ const dpr=()=>Math.min(2,devicePixelRatio||1);function area(){const r=cv.getBoundingClientRect(),k=dpr(),W=r.width,H=r.height,a=dlg.querySelector('.cyl').getBoundingClientRect(),b=dlg.querySelector('.cyr').getBoundingClientRect();let x0=a.right-r.left+16,x1=b.left-r.left-16;if(x1-x0<240){x0=16;x1=W-16}return{x:x0*k,y:16*k,w:(x1-x0)*k,h:(H-32)*k}}
+ function size(){const r=cv.getBoundingClientRect(),k=dpr();if(r.width<2)return;const w=Math.round(r.width*k),h=Math.round(r.height*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const e=$('#cyE'),a=area();for(const q of[e,$('#cyI')]){q.style.left=(a.x+a.w/2)/k+'px'}render()}
+ const RO_=new ResizeObserver(()=>{if(!cv.isConnected){RO_.disconnect();return}size()});
+ const say=(t,bad)=>{const e=$('#cyI');if(e){e.textContent=t||'';e.classList.toggle('bad',!!bad)}};
+ const setV=v=>{st.view=v;dlg.querySelectorAll('[data-cv]').forEach(x=>x.classList.toggle('on',x.dataset.cv===v));render()};
+ dlg.querySelectorAll('[data-cy]').forEach(i=>i.addEventListener('input',()=>{const k=i.dataset.cy;st[k]=i.type==='checkbox'?i.checked:(i.type==='number'||i.type==='range')?+i.value:i.value;const lb=$('#cy_'+k);if(lb)lb.textContent=num_(i.value);if(k==='w'&&D&&st.w>=50){redraw();return}upd()}));
+ dlg.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>setV(b.dataset.cv));
  let P3=null;const cam={az:-.5,tilt:.75,zoom:1};orbit(cv,cam,()=>{if(st.view==='d3')render()});
- $('#osGo').onclick=async()=>{const q=$('#osA').value.trim();if(!q){toast('Indique une adresse ou des coordonnées');return}const info=$('#cyI');try{info.textContent='Recherche de l\'adresse…';const g=await osmGeocode(q);
-  info.textContent='Téléchargement des rues depuis OpenStreetMap…';const ratio=+$('#osR').value,res2=await osmMap({lat:g.lat,lon:g.lon,wm:+$('#osW').value||2000,ratio,level:+$('#osD').value,minMm:+$('#osM').value||1.2,plateMm:st.w,k:+$('#osK').value||1,N:1400});
-  if(!res2.nRoads){info.textContent='Aucune rue trouvée dans cette zone';return}st.osm=true;Object.assign(st,{road:[255,255,255],water:[170,211,223],tolR:20,tolW:20});
-  ['tolR','tolW'].forEach(k=>{const i=dlg.querySelector(`[data-cy="${k}"]`);if(i){i.value=st[k];$('#cy_'+k).textContent=st[k]}});$('#cySR').style.background=sw(st.road);$('#cySW').style.background=sw(st.water);
-  im=res2.canvas;src=im.toDataURL('image/png');G=null;loadG();upd();setTimeout(()=>{info.textContent=`${g.name.split(',').slice(0,3).join(',')} · ${res2.nRoads} rues, ${res2.nWater} éléments d'eau · `+info.textContent},60)}
-  catch(e){info.textContent=/Failed to fetch|NetworkError|Content Security/i.test(String(e))?'OpenStreetMap n\'est pas joignable ici : ouvre le fichier Faisceau.html dans Chrome ou Edge sur ton PC (avec Internet).':'Erreur : '+e.message}};
- $('#cyF').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{src=r.result;st.osm=false;im=new Image();im.onload=()=>{G=null;loadG();upd()};im.src=src};r.readAsDataURL(f)};i.click()};
- $('#cyPR').onclick=()=>{st.pick='road';$('#cyI').textContent='Clique sur une route du plan'};$('#cyPW').onclick=()=>{st.pick='water';$('#cyI').textContent='Clique sur une rivière ou un lac du plan'};
+ /* OpenStreetMap : C = vue (centre, largeur), D = données déjà téléchargées */
+ const opt=()=>({...C,wm:clamp(+$('#osW').value||2000,200,20000),ratio:+$('#osR').value,level:+$('#osD').value,minMm:+$('#osM').value||1.2,plateMm:st.w,k:+$('#osK').value||1,N:1400});
+ async function show(){if(!C)return;const o=opt();if(!osmIn(D,o)){const t=++busy;say('Téléchargement du plan depuis OpenStreetMap…');let d;try{d=await osmFetch(o)}catch(e){if(t===busy&&cv.isConnected){PAN.x=PAN.y=0;PAN.k=1;render();say(/Failed to fetch|NetworkError|Load failed|Content Security/i.test(String(e))?'OpenStreetMap ne répond pas : vérifie la connexion Internet.':e.message[0].toUpperCase()+e.message.slice(1),1)}return}if(t!==busy||!cv.isConnected)return;D=d;if(!osmIn(D,opt()))return show()}
+  const r=osmDraw(D,opt());PAN.x=PAN.y=0;PAN.k=1;if(!r.nRoads&&!r.nWater&&!r.sea){say('Aucune rue trouvée dans cette zone',1);render();return}
+  if(!st.osm){st.osm=true;Object.assign(st,{road:[255,255,255],water:[170,211,223],tolR:20,tolW:20});put();$('#cySR').style.background=sw(st.road);$('#cySW').style.background=sw(st.water)}
+  im=r.canvas;src=null;G=null;loadG();say('');NOTE=`${C.name?C.name.split(',')[0]+' : ':''}${r.nRoads} rues${r.sea?', mer comprise':''} · © contributeurs OpenStreetMap`;upd()}
+ let NOTE='',rt=0;const PAN={x:0,y:0,k:1},redraw=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(C)show();else upd()},350)};
+ ['osW','osR','osD','osM','osK'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(C)redraw()}));
+ $('#osGo').onclick=async()=>{const q=$('#osA').value.trim();if(!q){toast('Indique une ville ou une adresse');$('#osA').focus();return}const t=++busy;try{say('Recherche de l\'adresse…');const g=await osmGeocode(q);if(t!==busy||!cv.isConnected)return;lsSet('faisceau.ville',q);C={lat:g.lat,lon:g.lon,name:g.name};await show()}
+  catch(e){if(cv.isConnected)say(/Failed to fetch|NetworkError|Load failed|Content Security/i.test(String(e))?'OpenStreetMap ne répond pas : vérifie la connexion Internet.':e.message[0].toUpperCase()+e.message.slice(1),1)}};
+ $('#osA').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('#osGo').click()}});
+ /* glisser et zoomer la carte */
+ const zoomBy=f=>{if(!C||!G)return;const i=$('#osW'),v=clamp(Math.round(clamp(+i.value||2000,200,20000)*f/10)*10,200,20000);PAN.k*=(+i.value||2000)/v;i.value=v;render();redraw()};
+ dlg.querySelectorAll('[data-cz]').forEach(b=>b.onclick=()=>{if(st.view==='d3'){cam.zoom=clamp(cam.zoom*(b.dataset.cz<0?1.2:1/1.2),.3,4);render();return}if(!C){toast('Le zoom sert avec une ville chargée');return}zoomBy(b.dataset.cz<0?1/1.25:1.25)});
+ {const od=cv.onpointerdown,om=cv.onpointermove,ou=cv.onpointerup,ow=cv.onwheel;let g=null;
+  cv.onpointerdown=e=>{if(st.view==='d3')return od(e);if(!C||!G||st.pick||e.button)return;clearTimeout(rt);g={x:e.clientX-PAN.x/dpr(),y:e.clientY-PAN.y/dpr()};cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(st.view==='d3')return om(e);if(!g)return;PAN.x=(e.clientX-g.x)*dpr();PAN.y=(e.clientY-g.y)*dpr();render()};
+  cv.onpointerup=cv.onpointercancel=e=>{if(st.view==='d3')return ou(e);if(!g)return;g=null;if(Math.hypot(PAN.x,PAN.y)<3){PAN.x=PAN.y=0;return}const o=opt(),b=osmBox(C.lat,C.lon,o.wm,o.ratio),k=G.fit*PAN.k;C={...C,lon:C.lon-PAN.x/k/G.W*(b.e-b.w),lat:C.lat+PAN.y/k/G.H*(b.n-b.s)};show()};
+  cv.onwheel=e=>{if(st.view==='d3')return ow(e);e.preventDefault();zoomBy(Math.exp(clamp(e.deltaY,-120,120)*.0018))}}
+ $('#cyF').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{src=r.result;st.osm=false;C=null;D=null;NOTE='';im=new Image();im.onload=()=>{G=null;loadG();say('');upd()};im.src=src};r.readAsDataURL(f)};i.click()};
+ $('#cyPR').onclick=()=>{st.pick='road';setV('src');say('Clique sur une route du plan')};$('#cyPW').onclick=()=>{st.pick='water';setV('src');say('Clique sur la mer, une rivière ou un lac')};
  cv.onclick=e=>{if(!G||!st.pick)return;const r=cv.getBoundingClientRect(),k=G.fit,px=Math.floor(((e.clientX-r.left)*cv.width/r.width-G.ox)/k),py=Math.floor(((e.clientY-r.top)*cv.height/r.height-G.oy)/k);if(px<0||py<0||px>=G.W||py>=G.H)return;
-  const i=(py*G.W+px)*4,c=[G.d[i],G.d[i+1],G.d[i+2]];st[st.pick]=c;$(st.pick==='road'?'#cySR':'#cySW').style.background=sw(c);st.pick=null;upd()};
+  const i=(py*G.W+px)*4,c=[G.d[i],G.d[i+1],G.d[i+2]];st[st.pick]=c;$(st.pick==='road'?'#cySR':'#cySW').style.background=sw(c);st.pick=null;say('');setV('res');upd()};
  function loadG(){const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,N=1400,k=Math.min(1,N/Math.max(iw,ih)),W=Math.max(2,Math.round(iw*k)),H=Math.max(2,Math.round(ih*k));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
-  G={W,H,d:x.getImageData(0,0,W,H).data,c};G.fit=Math.min(cv.width/W,cv.height/H);G.ox=(cv.width-W*G.fit)/2;G.oy=(cv.height-H*G.fit)/2;
+  G={W,H,d:x.getImageData(0,0,W,H).data,c};place();
   if(st.osm)return;
   // devine la couleur des routes : la couleur claire la plus fréquente
   const h=new Map();for(let i=0;i<W*H;i+=7){const r=G.d[i*4]>>3,g=G.d[i*4+1]>>3,b=G.d[i*4+2]>>3;if(r+g+b<66)continue;const kk=r<<10|g<<5|b;h.set(kk,(h.get(kk)||0)+1)}
@@ -1289,44 +1314,49 @@ function cityDialog(){
   // tolérance auto : moitié de l'écart entre les routes et la couleur dominante (souvent les îlots)
   let dom=null,dn=0;for(const[kk,n]of h)if(n>dn&&kk!==bk){dn=n;dom=kk}
   if(dom!=null&&bk!=null){const c=[(dom>>10)*8+4,((dom>>5)&31)*8+4,(dom&31)*8+4],dd=Math.hypot(c[0]-st.road[0],c[1]-st.road[1],c[2]-st.road[2]);st.tolR=Math.round(clamp(dd*.5,6,60));const i=$('#dlg').querySelector('[data-cy="tolR"]');if(i){i.value=st.tolR;$('#cy_tolR').textContent=st.tolR}}}
+ function place(){const a=area(),f=Math.min(a.w/G.W,a.h/G.H);G.fit=f;G.ox=a.x+(a.w-G.W*f)/2;G.oy=a.y+(a.h-G.H*f)/2}
  function compute(){if(!G)return;const{W,H,d}=G,mm=st.w/W,N=W*H,road=new Uint8Array(N),water=new Uint8Array(N),frame=new Uint8Array(N);
   const tR=st.tolR**2,tW=st.tolW**2,[R1,R2,R3]=st.road,[W1,W2,W3]=st.water;
   for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];if((r-W1)**2+(g-W2)**2+(b-W3)**2<tW&&st.waterMode!=='keep')water[i]=1;else if((r-R1)**2+(g-R2)**2+(b-R3)**2<tR)road[i]=1}
   const rr=Math.min(W,H)*.08;for(let y=0;y<H;y++)for(let x=0;x<W;x++){let on=true;if(st.shape==='circle'){const R=Math.min(W,H)/2;on=(x+.5-W/2)**2+(y+.5-H/2)**2<=R*R}else if(st.shape==='round'){const ax=Math.max(0,Math.abs(x+.5-W/2)-(W/2-rr)),ay=Math.max(0,Math.abs(y+.5-H/2)-(H/2-rr));on=ax*ax+ay*ay<=rr*rr}frame[y*W+x]=on?1:0}
-  const fin=edt(frame,W,H,1),mPx=st.margin/mm,inner=new Uint8Array(N);for(let i=0;i<N;i++)inner[i]=frame[i]&&fin[i]>mPx?1:0;
+  const fin=edt(frame,W,H,1),mPx=st.margin/mm,inner=new Uint8Array(N);for(let i=0;i<N;i++){const X=i%W,Y=(i/W)|0;inner[i]=frame[i]&&fin[i]>mPx&&Math.min(X+1,Y+1,W-X,H-Y)>mPx?1:0}
   let roadD=road;if(st.widen>0){const dd=edt(road,W,H,0),t=st.widen/mm;roadD=new Uint8Array(N);for(let i=0;i<N;i++)roadD[i]=road[i]||dd[i]<=t?1:0}
   const blocks=new Uint8Array(N);for(let i=0;i<N;i++)blocks[i]=inner[i]&&!roadD[i]&&!water[i]?1:0;
   dropSmall(blocks,W,H,st.minArea/(mm*mm));
   const bin=edt(blocks,W,H,1),n=st.layers,plates=[];
-  for(let k=0;k<n-1;k++){const p=new Uint8Array(N),t=k*st.step/mm;for(let i=0;i<N;i++)p[i]=frame[i]&&!water[i]&&!(blocks[i]&&bin[i]>t)?1:0;plates.push(p)}
-  plates.push(frame);res={W,H,mm,plates,water,frame,road,blocks,inner}}
+  for(let k=0;k<n-1;k++){const p=new Uint8Array(N),t=k*st.step/mm;for(let i=0;i<N;i++)p[i]=frame[i]&&!(water[i]&&inner[i])&&!(blocks[i]&&bin[i]>t)?1:0;plates.push(p)}
+  let last=frame,roadIn=null;if(n===1){roadIn=new Uint8Array(N);for(let i=0;i<N;i++)roadIn[i]=inner[i]&&roadD[i]&&!water[i]?1:0;if(st.waterMode==='cut'){last=new Uint8Array(N);for(let i=0;i<N;i++)last[i]=frame[i]&&!(water[i]&&inner[i])?1:0}}
+  plates.push(last);res={W,H,mm,plates,water,frame,road,blocks,inner,roadIn}}
  function dropSmall(m,W,H,minPx){const seen=new Uint8Array(W*H),stack=new Int32Array(W*H);
   for(let s=0;s<W*H;s++){if(!m[s]||seen[s])continue;let sp=0,cnt=0;stack[sp++]=s;seen[s]=1;const comp=[];
    while(sp){const i=stack[--sp];comp.push(i);cnt++;const x=i%W,y=(i/W)|0;if(x>0&&m[i-1]&&!seen[i-1]){seen[i-1]=1;stack[sp++]=i-1}if(x<W-1&&m[i+1]&&!seen[i+1]){seen[i+1]=1;stack[sp++]=i+1}if(y>0&&m[i-W]&&!seen[i-W]){seen[i-W]=1;stack[sp++]=i-W}if(y<H-1&&m[i+W]&&!seen[i+W]){seen[i+W]=1;stack[sp++]=i+W}}
    if(cnt<minPx)for(const i of comp)m[i]=0}}
- function render(){const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle=cssColor('--panel2');x.fillRect(0,0,cv.width,cv.height);if(!G){return}
+ function render(){const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle=cssColor('--bg');x.fillRect(0,0,cv.width,cv.height);const E=$('#cyE');if(E)E.hidden=!!G;if(!G){$('#cyN').textContent='';return}place();{const u=G.ox+G.W*G.fit/2,v=G.oy+G.H*G.fit/2;G.fit*=PAN.k;G.ox=u-G.W*G.fit/2+PAN.x;G.oy=v-G.H*G.fit/2+PAN.y}
   const{W,H}=G;const id=new ImageData(W,H);
-  if(st.view==='d3'&&res){if(!P3||P3.res!==res){P3=cityPlateCanvases(res,st.waterMode,700);P3.res=res}drawStack3D(cv,P3,cam,Math.max(2,P3.w/(res.W*res.mm)*3));$('#cyI').textContent='Vue 3D : glisse pour tourner, molette pour zoomer (épaisseur 3 mm par plaque)';return}
+  if(st.view==='d3'&&res){if(!P3||P3.res!==res){P3=cityPlateCanvases(res,st.waterMode,700);P3.res=res}const a=area(),q=document.createElement('canvas');q.width=a.w;q.height=a.h;drawStack3D(q,P3,cam,Math.max(2,P3.w/(res.W*res.mm)*3),'--bg');x.drawImage(q,a.x,a.y);foot();return}
   if(st.view==='src'||!res){x.drawImage(G.c,G.ox,G.oy,W*G.fit,H*G.fit)}
   else if(st.view==='mask'){for(let i=0;i<W*H;i++){const c=!res.frame[i]?[230,230,230]:res.water[i]?[40,90,200]:res.blocks[i]?[205,175,130]:res.inner[i]?[255,255,255]:[150,150,150];id.data.set([...c,255],i*4)}putFit(x,id)}
   else{const n=res.plates.length;for(let i=0;i<W*H;i++){if(!res.frame[i]){id.data.set([0,0,0,0],i*4);continue}let lvl=-1;for(let k=0;k<n;k++)if(res.plates[k][i]){lvl=k;break}
-    let c;if(lvl===0)c=[246,242,232];else if(lvl<0)c=[30,30,30];else{const t=lvl/(n-1);c=[232-60*t,206-70*t,160-70*t]}
-    if(lvl===n-1&&res.water[i])c=st.waterMode==='engrave'?[120,95,70]:[24,60,140];id.data.set([...c,255],i*4)}
+    let c;if(n===1)c=lvl<0?[24,60,140]:res.roadIn[i]?[120,78,44]:res.water[i]&&res.inner[i]&&st.waterMode==='engrave'?[176,140,96]:[226,199,152];else if(lvl===0)c=[246,242,232];else if(lvl<0)c=[30,30,30];else{const t=lvl/(n-1);c=[232-60*t,206-70*t,160-70*t]}
+    if(n>1&&lvl===n-1&&res.water[i]&&res.inner[i])c=st.waterMode==='engrave'?[120,95,70]:[24,60,140];id.data.set([...c,255],i*4)}
    // ombres portées : léger assombrissement sous les bords des plaques supérieures
-   for(let y=H-1;y>=2;y--)for(let X=W-1;X>=2;X--){const i=y*W+X,j=(y-2)*W+X-2;let a=-1,b=-1;for(let k=0;k<n;k++){if(a<0&&res.plates[k][i])a=k;if(b<0&&res.plates[k][j])b=k}if(b>=0&&a>b){for(let q=0;q<3;q++)id.data[i*4+q]*=.72}}
+   for(let y=H-1;y>=2;y--)for(let X=W-1;X>=2;X--){const i=y*W+X,j=(y-2)*W+X-2;let a=-1,b=-1;for(let k=0;k<n;k++){if(a<0&&res.plates[k][i])a=k;if(b<0&&res.plates[k][j])b=k}if(b>=0&&(a>b||n===1&&a<0&&res.frame[i])){for(let q=0;q<3;q++)id.data[i*4+q]*=.72}}
    putFit(x,id)}
-  if(res){const area=(res.W*res.mm*res.H*res.mm/100).toFixed(0);$('#cyI').textContent=`${res.plates.length} plaques de ${r2(res.W*res.mm)} × ${r2(res.H*res.mm)} mm · ${area} cm² chacune${res.W*res.mm>S.bed.w||res.H*res.mm>S.bed.h?' · plus grand que le plateau !':''}`}}
+  foot()}
+ function foot(){const e=$('#cyN');if(!e||!res)return;const w=res.W*res.mm,h=res.H*res.mm,n=res.plates.length,q=S.plank&&S.plank.on!==false&&S.plank.w>0?[S.plank.w,S.plank.h,'ta planche']:[S.bed.w,S.bed.h,'le plateau'],ok=Math.min(w,h)<=Math.min(q[0],q[1])+.01&&Math.max(w,h)<=Math.max(q[0],q[1])+.01;
+  e.innerHTML=`<b>${mmF(w)} × ${mmF(h)} mm</b> · ${n} plaque${n>1?'s':''} · <span class="${ok?'':'bad'}">${ok?'tient sur '+q[2]:`trop grand pour ${q[2]} (${mmF(q[0])} × ${mmF(q[1])})`}</span>${NOTE?`<small>${esc(NOTE)}</small>`:''}`}
  function putFit(x,id){const c=document.createElement('canvas');c.width=id.width;c.height=id.height;c.getContext('2d').putImageData(id,0,0);x.imageSmoothingEnabled=true;x.drawImage(c,G.ox,G.oy,id.width*G.fit,id.height*G.fit)}
  async function generate(){const{W,H,mm,plates}=res,pw=W*mm,ph=H*mm,cut=genLayer('cut');mark();SEL.clear();const toMm=bin=>trace(bin,W,H).filter(p=>polyArea(p)>4).map(p=>({c:1,p:rdpC(p,.6).map(([x,y])=>[(x-.5)*mm,(y-.5)*mm])})).filter(P=>P.p.length>2);
-  let imgId=null;if(st.base&&src){imgId=Object.keys(S.imgs).find(k=>S.imgs[k]===src);if(!imgId){imgId='i'+uid();S.imgs[imgId]=src;IMGEL[imgId]=im}}
+  if(st.base&&!src&&im)src=im.toDataURL('image/png');let imgId=null;if(st.base&&src&&plates.length>1){imgId=Object.keys(S.imgs).find(k=>S.imgs[k]===src);if(!imgId){imgId='i'+uid();S.imgs[imgId]=src;IMGEL[imgId]=im}}
   const items=plates.map((pl,k)=>({w:pw,h:ph,make:(x,y)=>{const out=[],ps=toMm(pl).map(P=>({c:1,p:P.p.map(([a,b])=>[a+x,b+y])}));if(ps.length)out.push(pathObj(ps,cut,{name:`Plaque ${k+1}`}));
+   if(plates.length===1){const rp=toMm(res.roadIn);if(rp.length)out.push(pathObj(rp.map(P=>({c:1,p:P.p.map(([a,b])=>[a+x,b+y])})),genLayer('eng'),{name:'Rues'}))}
    if(k===plates.length-1){if(imgId){const o={id:uid(),t:'img',src:imgId,x,y,w:pw,h:ph,rot:0,layer:genLayer('img'),adj:{b:0,c:20,g:1,inv:false,t:.35}};if(st.shape!=='rect'){const fr=toMm(res.frame);o.mask=fr.map(P=>({c:1,p:P.p.map(([a,b])=>[a/pw,b/ph])}));o.maskId=uid()}out.push(o)}
-    if(st.waterMode==='engrave'){const wp=toMm(res.water);if(wp.length)out.push(pathObj(wp.map(P=>({c:1,p:P.p.map(([a,b])=>[a+x,b+y])})),genLayer('water'),{name:'Eau'}))}}
+    if(st.waterMode==='engrave'){const wi=new Uint8Array(res.water.length);for(let i=0;i<wi.length;i++)wi[i]=res.water[i]&&res.inner[i]?1:0;const wp=toMm(wi);if(wp.length)out.push(pathObj(wp.map(P=>({c:1,p:P.p.map(([a,b])=>[a+x,b+y])})),genLayer('water'),{name:'Eau'}))}}
    return out}}));
   const objs=placeItems(items,5);for(const o of objs){S.objs.push(o);SEL.add(o.id);ensureOrder(o.layer)}
   if(st.title.trim()&&st.margin>=6){const top=objs.find(o=>o.name==='Plaque 1');if(top){const t=await makeText(st.title,'Oswald',false,false,Math.min(st.margin*.55,9),0,0);if(t){if(t.w>pw*.8){const q=pw*.8/t.w;t.w*=q;t.h*=q}t.x=top.x+pw/2-t.w/2;t.y=top.y+ph-st.margin/2-t.h/2;t.layer=genLayer('eng');S.objs.push(t);SEL.add(t.id);ensureOrder(t.layer)}}}
-  changed();toast(`${plates.length} plaques générées · grave-les une par une (sélectionne une plaque + « Ne graver que la sélection »), puis colle-les de la plus grande à la plus petite`)}
- if(im){if(im.complete)loadG();upd()}else render()}
+  changed();if(plates.length<2)toast('Plaque générée');else toast(`${plates.length} plaques générées · grave-les une par une (sélectionne une plaque + « Ne graver que la sélection »), puis colle-les de la plus grande à la plus petite`)}
+ size();RO_.observe(cv);if(im){if(im.complete||im.getContext)loadG();upd()}else styleUI()}
 
 
 /* ================= OpenStreetMap ================= */
@@ -1340,36 +1370,16 @@ async function overpass(q){const hosts=['https://overpass-api.de/api/interpreter
   if(last&&![429,502,503,504,-1].includes(last))break;await new Promise(r=>setTimeout(r,2500*(tour+1)))}
  if(last===429||last===504||last===503||last===502||last===-1)throw new Error('les serveurs OpenStreetMap sont saturés (erreur '+(last<0?'réponse invalide':last)+') : patiente une minute et clique de nouveau sur Charger, ou réduis la zone');
  throw net||new Error('Overpass '+last)}
-async function osmMap(o){ // o: {lat,lon,wm,ratio,level,minMm,plateMm,N}
- const hm=o.wm/o.ratio,dlat=hm/2/111320,dlon=o.wm/2/(111320*Math.cos(o.lat*D2R)),s=o.lat-dlat,n=o.lat+dlat,w=o.lon-dlon,e=o.lon+dlon,bb=`${s},${w},${n},${e}`;
- const types=[1,2,3].filter(k=>k<=o.level).flatMap(k=>OSM_LVL[k]).join('|');
- const q=`[out:json][timeout:90];(way["highway"~"^(${types})$"](${bb});way["natural"="water"](${bb});relation["natural"="water"](${bb});way["waterway"~"^(river|canal|riverbank)$"](${bb});way["landuse"="reservoir"](${bb}););out geom;`;
- const J=await overpass(q);
- const W=o.N,H=Math.round(o.N/o.ratio),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- const P=(lat,lon)=>[(lon-w)/(e-w)*W,(n-lat)/(n-s)*H],pxm=W/o.wm,mmpx=o.plateMm/W,minPx=o.minMm/mmpx;
- x.fillStyle='#f2efe9';x.fillRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
- const pathOf=g=>{const p=new Path2D();g.forEach((pt,i)=>{const[a,b]=P(pt.lat,pt.lon);i?p.lineTo(a,b):p.moveTo(a,b)});return p};
- let nRoads=0,nWater=0;
- for(const el of J.elements||[]){const t=el.tags||{};
-  if(t.natural==='water'||t.waterway==='riverbank'||t.landuse==='reservoir'){x.fillStyle='#aad3df';if(el.type==='way'&&el.geometry){x.fill(pathOf(el.geometry));nWater++}
-   else if(el.type==='relation'&&el.members){const p=new Path2D();for(const m of el.members)if(m.geometry&&m.role!=='inner'){m.geometry.forEach((pt,i)=>{const[a,b]=P(pt.lat,pt.lon);i?p.lineTo(a,b):p.moveTo(a,b)})}x.fill(p,'evenodd');
-    x.fillStyle='#f2efe9';for(const m of el.members)if(m.geometry&&m.role==='inner')x.fill(pathOf(m.geometry));nWater++}}
-  else if(t.waterway&&el.geometry){x.strokeStyle='#aad3df';x.lineWidth=Math.max((t.waterway==='river'?30:14)*pxm,minPx);x.stroke(pathOf(el.geometry));nWater++}}
- const order=Object.keys(OSM_W).reverse();
- const roads=(J.elements||[]).filter(el=>el.type==='way'&&el.geometry&&el.tags&&el.tags.highway&&el.tags.tunnel!=='yes').sort((a,b)=>order.indexOf(a.tags.highway)-order.indexOf(b.tags.highway));
- x.strokeStyle='#ffffff';for(const el of roads){x.lineWidth=Math.max((OSM_W[el.tags.highway]||6)*pxm*(o.k||1),minPx);x.stroke(pathOf(el.geometry));nRoads++}
- return{canvas:c,nRoads,nWater}}
-
 /* ================= vues 3D ================= */
 function cityPlateCanvases(res,waterMode,maxPx){const{W,H,plates,water}=res,k=Math.min(1,maxPx/Math.max(W,H)),w=Math.max(2,Math.round(W*k)),h=Math.max(2,Math.round(H*k)),n=plates.length,out=[];
  for(let p=0;p<n;p++){const top=document.createElement('canvas'),side=document.createElement('canvas');top.width=side.width=w;top.height=side.height=h;const it=top.getContext('2d').createImageData(w,h),is=side.getContext('2d').createImageData(w,h);
   const base=p===n-1,t=n>1?p/(n-1):0,col=p===0?[244,238,224]:[226-40*t,198-46*t,150-48*t];
-  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=Math.min(H-1,Math.floor(y/k))*W+Math.min(W-1,Math.floor(X/k)),j=(y*w+X)*4;if(!plates[p][i])continue;let c=col;if(base&&water[i])c=waterMode==='engrave'?[150,118,84]:[30,70,160];
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=Math.min(H-1,Math.floor(y/k))*W+Math.min(W-1,Math.floor(X/k)),j=(y*w+X)*4;if(!plates[p][i])continue;let c=col;if(base&&(n>1||waterMode==='engrave')&&water[i])c=waterMode==='engrave'?[150,118,84]:[30,70,160];if(n===1&&res.roadIn&&res.roadIn[i])c=[140,96,58];
    it.data[j]=c[0];it.data[j+1]=c[1];it.data[j+2]=c[2];it.data[j+3]=255;is.data[j]=c[0]*.62;is.data[j+1]=c[1]*.58;is.data[j+2]=c[2]*.55;is.data[j+3]=255}
   top.getContext('2d').putImageData(it,0,0);side.getContext('2d').putImageData(is,0,0);out.push({top,side})}
  return{list:out,w,h}}
-function drawStack3D(cv,P,cam,thickPx){const x=cv.getContext('2d'),{list,w,h}=P;x.setTransform(1,0,0,1,0,0);x.fillStyle=cssColor('--panel2');x.fillRect(0,0,cv.width,cv.height);
- const sc=Math.min(cv.width,cv.height)/Math.max(w,h)*.78*cam.zoom,tilt=cam.tilt,lift=thickPx*sc*Math.sin(tilt);const n=list.length;
+function drawStack3D(cv,P,cam,thickPx,bg){const x=cv.getContext('2d'),{list,w,h}=P;x.setTransform(1,0,0,1,0,0);x.fillStyle=cssColor(bg||'--panel2');x.fillRect(0,0,cv.width,cv.height);
+ const sc=Math.min(cv.width,cv.height)/Math.max(w,h)*(bg?.66:.78)*cam.zoom,tilt=cam.tilt,lift=thickPx*sc*Math.sin(tilt);const n=list.length;
  for(let p=n-1;p>=0;p--){const lvl=n-1-p,steps=Math.max(2,Math.round(lift/1.2));
   for(let s=0;s<=steps;s++){x.setTransform(1,0,0,1,cv.width/2,cv.height*.56-(lvl+s/steps)*lift);x.scale(sc,sc*Math.cos(tilt));x.rotate(cam.az);x.drawImage(s===steps?list[p].top:list[p].side,-w/2,-h/2)}}
  x.setTransform(1,0,0,1,0,0)}
@@ -2974,7 +2984,7 @@ function importFai(d,fname){if(!d||d.format!=='faisceau-sauvegarde')throw new Er
 }
 
 /* ================= v3 : version, stockage, matériaux par calque, contrôle, imbrication, stock ================= */
-const APP_VERSION='3.15.2';
+const APP_VERSION='3.15.3';
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('faisceau',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
  async get(k){const d=await this.open();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
  async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error)})}};
@@ -5032,20 +5042,80 @@ async function storeSet(w,base){const r=await api('store',{what:w,base,copy:w===
 async function storeAll(base){try{await storeSet('maq',base);closeModal();await storeSet('par',base);toast('Dossier FAISCEAU repris : dessins et réglages')}catch(e){toast('Dossier refusé : '+e.message)}}
 /* nouvelle machine : on propose de reprendre le dossier FAISCEAU existant */
 async function storeFirst(){if(!EXE.on||SY.path||lsGet('faisceau.depot',0))return;const r=await api('store').catch(()=>null);if(!r||!r.places||r.store||r.sync)return;const u=r.places.find(p=>p.used),fresh_=!hist().length&&!recents().length&&!S.objs.length&&!lsGet('faisceau.first',null);if(!u&&!fresh_){lsSet('faisceau.depot',1);return}
- const t=setInterval(()=>{if(!$('#modal').hidden||$('#tour')||$('#splash')||SER.job)return;clearInterval(t);lsSet('faisceau.depot',1);if(!u&&S.objs.length)return;modal(u?'Reprendre tes réglages ?':'As-tu déjà un dossier FAISCEAU ?',u?`<p style="margin:0">Un dossier FAISCEAU existe dans <b>${esc(u.name)}</b> :<br><span class="muted">${esc(u.root)}</span></p><p style="margin:0">Dessins, matériaux et réglages seront repris sur ce PC.</p>`:'<p style="margin:0">Si tu utilises déjà Faisceau sur un autre PC, choisis son dossier FAISCEAU dans MEGA, Google Drive ou une clé USB : tes dessins et réglages reviennent. Sinon, commence simplement.</p>',[{t:u?'Pas maintenant':'Commencer'},{t:u?'Reprendre':'Choisir mon dossier…',pri:!!u,fn:async()=>{let b=u&&u.root;if(!b){const q=await api('storepick').catch(()=>({}));b=q.base}if(b)setTimeout(()=>storeAll(b),40)}}])},900)}
+ const t=setInterval(()=>{if(!$('#modal').hidden||$('#tour')||SER.job)return;clearInterval(t);lsSet('faisceau.depot',1);if(!u&&S.objs.length)return;modal(u?'Reprendre tes réglages ?':'As-tu déjà un dossier FAISCEAU ?',u?`<p style="margin:0">Un dossier FAISCEAU existe dans <b>${esc(u.name)}</b> :<br><span class="muted">${esc(u.root)}</span></p><p style="margin:0">Dessins, matériaux et réglages seront repris sur ce PC.</p>`:'<p style="margin:0">Si tu utilises déjà Faisceau sur un autre PC, choisis son dossier FAISCEAU dans MEGA, Google Drive ou une clé USB : tes dessins et réglages reviennent. Sinon, commence simplement.</p>',[{t:u?'Pas maintenant':'Commencer'},{t:u?'Reprendre':'Choisir mon dossier…',pri:!!u,fn:async()=>{let b=u&&u.root;if(!b){const q=await api('storepick').catch(()=>({}));b=q.base}if(b)setTimeout(()=>storeAll(b),40)}}])},900)}
 
 /* ----- guide ----- */
 Object.assign(HELP,{'nd:f':'Largeur du cadre métallique autour des alvéoles. Les ergots et les pièces restent à l\'intérieur.','id:tep':'Épaisseur courante des lettres. Le texte reste modifiable.'});
 Object.assign(SYN,{plkShow:'coins planche point laser placer centrer',nidCal:'nid abeille cadre calage centrer',square:'equerre calage gabarit nid abeille regle cale ergot centrer',param:'reglages preferences options logiciel',sync:'mega google drive onedrive dropbox nas sauvegarde stockage cle usb dossier',pinsA:'ergot fixation maintien'});
 {const at=GUIDE.findIndex(g=>g.id==='virt');GUIDE.splice(at,0,{id:'v315',t:'Planche centrée, nid d\'abeille et stockage',h:`<ul><li><b>Planche</b> : centrée par défaut. Ouvre le cadenas sous le plateau pour la glisser à la souris ; les pièces la suivent. Pose la vraie planche à la même position X et Y.</li><li><b>Surface libre</b> : clique sur le pourcentage pour voir le plus grand rectangle libre.</li><li><b>Nid d'abeille</b> (Laser › Équipement) : largeur du cadre et taille des ergots. « Caler le nid d'abeille » envoie le point dans les quatre coins. À faire une fois.</li><li><b>Montrer la planche</b> (Laser › Déplacer) : le point s'arrête sur chaque coin de la planche, puis en fait le tour.</li><li><b>Équerre de calage</b> (Générateurs) : deux règles et des cales pour centrer tes planches sans mesurer.</li><li><b>Ergots</b> : le bouton les place loin des traits. Un ergot rouge serait touché par le laser.</li><li><b>Texte</b> : tout se voit sur le plateau pendant les réglages. « Épaisseur » grossit ou affine les lettres. « Ajouter une police » accepte .ttf et .otf.</li><li><b>Panneaux</b> : les flèches sur les bords les réduisent (F4 pour celui de droite).</li><li><b>Paramètres</b> (roue dentée) : le logiciel et la sauvegarde. <b>Équipement</b> (onglet Laser) : le graveur.</li><li><b>Stockage</b> (Paramètres › Sauvegarde) : PC, MEGA, Google Drive, OneDrive, Dropbox ou un autre dossier. Sur un autre PC, choisis le même dossier FAISCEAU.</li></ul>`})}
+/* ================= v3.15.3 : carte en grand, mer, fenêtres sur une page ================= */
+/* ----- OpenStreetMap : on garde les données pour déplacer et zoomer sans tout retélécharger ----- */
+const osmBox=(lat,lon,wm,ratio)=>{const a=wm/ratio/2/111320,b=wm/2/(111320*Math.cos(lat*D2R));return{s:lat-a,n:lat+a,w:lon-b,e:lon+b}};
+const osmIn=(D,o)=>{const b=osmBox(o.lat,o.lon,o.wm,o.ratio),d=D&&D.box;return!!d&&D.level>=o.level&&b.s>=d.s-1e-9&&b.n<=d.n+1e-9&&b.w>=d.w-1e-9&&b.e<=d.e+1e-9};
+async function osmFetch(o){const k=o.wm<=4000?1.5:o.wm<=8000?1.25:1.05,box=osmBox(o.lat,o.lon,o.wm*k,o.ratio),bb=[box.s,box.w,box.n,box.e].map(v=>v.toFixed(6)).join(',');
+ const types=[1,2,3].filter(k=>k<=o.level).flatMap(k=>OSM_LVL[k]).join('|');
+ const J=await overpass(`[out:json][timeout:90];(way["highway"~"^(${types})$"](${bb});way["natural"="water"](${bb});relation["natural"="water"](${bb});way["waterway"~"^(river|canal|riverbank|dock)$"](${bb});relation["waterway"="riverbank"](${bb});way["landuse"~"^(reservoir|basin)$"](${bb});way["natural"="coastline"](${bb}););out geom;`);
+ return{els:J.elements||[],box,level:o.level}}
+/* met bout à bout les morceaux de contour d'un plan d'eau */
+function osmRings(ms){const L=ms.filter(m=>m.geometry&&m.geometry.length>1).map(m=>m.geometry.slice()),R=[],q=(a,b)=>Math.abs(a.lat-b.lat)<1e-7&&Math.abs(a.lon-b.lon)<1e-7;
+ while(L.length){let c=L.pop();for(let go=true;go&&!q(c[0],c.at(-1));){go=false;for(let i=0;i<L.length;i++){const g=L[i],e=c.at(-1);if(q(e,g[0]))c=c.concat(g.slice(1));else if(q(e,g.at(-1)))c=c.concat(g.slice(0,-1).reverse());else continue;L.splice(i,1);go=true;break}}R.push(c)}return R}
+/* mer : le trait de côte a toujours la terre à sa gauche et l'eau à sa droite */
+function osmSea(coast,P,W,H){const N=W*H,bar=new Uint8Array(N),lab=new Int32Array(N),seeds=[];let hit=false,best=1e18,side=0;
+ for(const g of coast)for(let k=1;k<g.length;k++){let[ax,ay]=P(g[k-1].lat,g[k-1].lon),[bx,by]=P(g[k].lat,g[k].lon);const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<1e-6)continue;
+  {const t=clamp(((W/2-ax)*dx+(H/2-ay)*dy)/(L*L),0,1),d=Math.hypot(ax+t*dx-W/2,ay+t*dy-H/2);if(d<best){best=d;side=(W/2-ax)*-dy+(H/2-ay)*dx}}
+  /* partie visible seulement */
+  let t0=0,t1=1;for(const[p,q]of[[-dx,ax+2],[dx,W+1-ax],[-dy,ay+2],[dy,H+1-ay]]){if(!p){if(q<0)t1=-1}else{const r=q/p;if(p<0)t0=Math.max(t0,r);else t1=Math.min(t1,r)}}if(t0>t1)continue;
+  const n=Math.max(1,Math.ceil((t1-t0)*L*2));for(let i=0;i<=n;i++){const t=t0+(t1-t0)*i/n,x=ax+dx*t,y=ay+dy*t,X=Math.round(x),Y=Math.round(y);if(X>=0&&Y>=0&&X<W&&Y<H){bar[Y*W+X]=1;hit=true}if(i%4===2||n<4)for(const s of[1,-1]){const u=Math.round(x-dy/L*2.6*s),v=Math.round(y+dx/L*2.6*s);if(u>=0&&v>=0&&u<W&&v<H)seeds.push(v*W+u,s)}}}
+ const sea=new Uint8Array(N);if(!hit){if(coast.length&&side>0)sea.fill(1);return sea}
+ let nl=0;const st=new Int32Array(N),vote=[0];for(let q=0;q<seeds.length;q+=2){const s=seeds[q];if(bar[s])continue;if(!lab[s]){nl++;vote[nl]=0;let sp=0;st[sp++]=s;lab[s]=nl;while(sp){const i=st[--sp],x=i%W;if(x>0&&!lab[i-1]&&!bar[i-1]){lab[i-1]=nl;st[sp++]=i-1}if(x<W-1&&!lab[i+1]&&!bar[i+1]){lab[i+1]=nl;st[sp++]=i+1}if(i>=W&&!lab[i-W]&&!bar[i-W]){lab[i-W]=nl;st[sp++]=i-W}if(i<N-W&&!lab[i+W]&&!bar[i+W]){lab[i+W]=nl;st[sp++]=i+W}}}vote[lab[s]]+=seeds[q+1]}
+ for(let i=0;i<N;i++)if(lab[i]&&vote[lab[i]]>0)sea[i]=1;
+ for(let i=0;i<N;i++)if(bar[i]){const x=i%W;if(x>0&&lab[i-1]&&sea[i-1]===1||x<W-1&&lab[i+1]&&sea[i+1]===1||i>=W&&lab[i-W]&&sea[i-W]===1||i<N-W&&lab[i+W]&&sea[i+W]===1)sea[i]=2}
+ return sea}
+function osmDraw(D,o){const b=osmBox(o.lat,o.lon,o.wm,o.ratio),W=o.ratio>=1?o.N:Math.round(o.N*o.ratio),H=o.ratio>=1?Math.round(o.N/o.ratio):o.N,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),els=D.els;
+ const P=(lat,lon)=>[(lon-b.w)/(b.e-b.w)*W,(b.n-lat)/(b.n-b.s)*H],pxm=W/o.wm,minPx=o.minMm/(o.plateMm/W),WAT='#aad3df',LAND='#f2efe9';
+ x.fillStyle=LAND;x.fillRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';let nRoads=0,nWater=0,sea=false;
+ const pathOf=(g,p=new Path2D())=>{g.forEach((pt,i)=>{const[a,q]=P(pt.lat,pt.lon);i?p.lineTo(a,q):p.moveTo(a,q)});return p};
+ const coast=els.filter(e=>e.type==='way'&&e.geometry&&e.tags&&e.tags.natural==='coastline').map(e=>e.geometry);
+ if(coast.length){const s=osmSea(coast,P,W,H),im=x.getImageData(0,0,W,H);for(let i=0;i<s.length;i++)if(s[i]){im.data[i*4]=170;im.data[i*4+1]=211;im.data[i*4+2]=223;sea=true}x.putImageData(im,0,0)}
+ for(const el of els){const t=el.tags||{};if(t.natural==='coastline'||t.highway)continue;
+  if(t.natural==='water'||/^(riverbank|dock)$/.test(t.waterway||'')||/^(reservoir|basin)$/.test(t.landuse||'')){if(el.type==='way'&&el.geometry){x.fillStyle=WAT;x.fill(pathOf(el.geometry));nWater++}
+   else if(el.type==='relation'&&el.members){const p=new Path2D();for(const r of osmRings(el.members.filter(m=>m.type==='way'))){pathOf(r,p);p.closePath()}x.fillStyle=WAT;x.fill(p,'evenodd');nWater++}}
+  else if(t.waterway&&el.geometry){x.strokeStyle=WAT;x.lineWidth=Math.max((t.waterway==='river'?30:14)*pxm,minPx);x.stroke(pathOf(el.geometry));nWater++}}
+ const order=Object.keys(OSM_W).reverse(),lv=new Set([1,2,3].filter(k=>k<=o.level).flatMap(k=>OSM_LVL[k]));
+ const roads=els.filter(e=>e.type==='way'&&e.geometry&&e.tags&&lv.has(e.tags.highway)&&e.tags.tunnel!=='yes').sort((a,q)=>order.indexOf(a.tags.highway)-order.indexOf(q.tags.highway));
+ x.strokeStyle='#ffffff';for(const el of roads){x.lineWidth=Math.max((OSM_W[el.tags.highway]||6)*pxm*(o.k||1),minPx);x.stroke(pathOf(el.geometry));nRoads++}
+ return{canvas:c,nRoads,nWater,sea}}
+/* ----- toute fenêtre doit tenir à l'écran : elle s'élargit, l'aperçu s'adapte, puis les réglages passent sur deux colonnes ----- */
+function fitDlg(){const d=$('#dlg');if(!d||$('#modal').hidden||$('#modal').classList.contains('live')||d.classList.contains('full'))return;const over=()=>d.scrollHeight-d.clientHeight;let best=over(),bi=['fz1','fz2','fz3'].filter(c=>d.classList.contains(c)).length;if(best<=2)return;
+ const set=n=>['fz1','fz2','fz3'].forEach((c,i)=>d.classList.toggle(c,i<n));for(let n=bi+1;n<=3;n++){set(n);const o=over();if(o<best-2){best=o;bi=n}if(o<=2)return}set(bi)}
+{let t=0,busy=false;new MutationObserver(()=>{if(busy)return;clearTimeout(t);t=setTimeout(()=>{busy=true;try{fitDlg()}finally{setTimeout(()=>busy=false,0)}},40)}).observe($('#modal'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const d=$('#dlg');if(d){d.classList.remove('fz1','fz2','fz3');fitDlg()}},80)})}
+/* ----- carte de ville : grande carte, réglages posés dessus ----- */
+const CITYP={relief:['Relief','3 plaques en gradins',{layers:3,step:1.6,waterMode:'cut',base:true}],resine:['Résine','2 plaques, eau découpée',{layers:2,widen:.3,waterMode:'cut',base:false}],simple:['Simple','1 plaque gravée',{layers:1,waterMode:'engrave',base:false}]};
+function cityUI(st,sw){const sl=(k,l,mn,mx,sp)=>field(`${l} <b id="cy_${k}">${String(st[k]).replace('.',',')}</b>`,`<input type="range" data-cy="${k}" min="${mn}" max="${mx}" step="${sp}" value="${st[k]}">`);
+ const pk=(id,s,l,c)=>`<div><div class="fl">${l}</div><button type="button" id="${id}" class="cypk"><span id="${s}" style="background:${sw(c)}"></span> Choisir</button></div>`;
+ return`<div class="cyw"><canvas id="cyC"></canvas>
+ <div class="cyl"><div class="cyf cys"><input id="osA" placeholder="Ville, adresse ou coordonnées" aria-label="Ville, adresse ou coordonnées" value="${esc(lsGet('faisceau.ville',''))}"><button type="button" id="osGo" class="pri">Charger</button><button type="button" id="cyF">Image de plan…</button></div>
+  <div class="cyst" role="group" aria-label="Style">${Object.entries(CITYP).map(([k,[t,s]])=>`<button type="button" data-cs="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+  <div class="cyf cyz"><button type="button" data-cz="-1" aria-label="Zoomer" title="Zoomer">+</button><button type="button" data-cz="1" aria-label="Dézoomer" title="Dézoomer">−</button><span class="muted">Glisse la carte pour la déplacer, molette pour zoomer.</span></div></div>
+ <div class="cyf cyr"><div data-cp="0"><b>L'essentiel</b><div class="f2">${field('Largeur finale mm',`<input type="number" data-cy="w" value="${st.w}" min="50">`)}${field('Forme','<select data-cy="shape"><option value="rect">Rectangle</option><option value="round">Coins arrondis</option><option value="circle">Cercle</option></select>')}</div>
+   ${sl('layers','Nombre de plaques',1,6,1)}${field('Mer, rivières et canaux','<select data-cy="waterMode"><option value="cut">Découpés (à couler en résine)</option><option value="engrave">Gravés sur le fond</option><option value="keep">Non traités</option></select>')}
+   ${field('Titre dans la bordure',`<input data-cy="title" placeholder="LILLE · 50°37′N 3°03′E">`)}<button type="button" data-cg="1">Tous les réglages ›</button></div>
+  <div data-cp="1" hidden><div class="cyh"><b>Tous les réglages</b><button type="button" data-cg="0">‹ Retour</button></div>
+   <div class="f2">${field('Zone (m)','<input type="number" id="osW" value="2000" step="100" min="200" max="20000">')}${field('Format','<select id="osR"><option value="1">Carré</option><option value="1.333">4:3 paysage</option><option value="0.75">3:4 portrait</option><option value="1.5">3:2 paysage</option></select>')}</div>
+   <div class="f2">${field('Rues','<select id="osD"><option value="1">Grands axes</option><option value="2" selected>De quartier</option><option value="3">Toutes</option></select>')}${field('Bordure mm',`<input type="number" data-cy="margin" value="${st.margin}" step="1" min="0">`)}</div>
+   <div class="f2">${field('Rues, mini mm','<input type="number" id="osM" value="1.2" step="0.1" min="0.5">')}${field('Rues, épaisseur','<input type="number" id="osK" value="1" step="0.1" min="0.3" max="3">')}</div>
+   <div class="f2">${sl('step','Retrait mm',.5,5,.1)}${sl('widen','Élargir routes',0,2,.05)}</div><div class="f2">${sl('tolR','Tolérance routes',5,120,1)}${sl('tolW','Tolérance eau',5,120,1)}</div>
+   <div class="f2">${pk('cyPR','cySR','Couleur des routes',st.road)}${pk('cyPW','cySW','Couleur de l\'eau',st.water)}</div>${sl('minArea','Ignorer les îlots sous mm²',0,60,1)}
+   <label class="chk"><input type="checkbox" data-cy="base" checked> Graver le plan sur la plaque du fond</label></div></div>
+ <div class="cye" id="cyE"><b>Tape une ville, puis Entrée</b><span>Ou importe une image de plan.</span></div><div class="cyi" id="cyI" role="status"></div></div>`}
 window.UI315=true;
 
 /* ================= démarrage ================= */
-{const q=document.querySelector('.sp-v');if(q)q.textContent='Version '+APP_VERSION}
 new ResizeObserver(()=>{resize()}).observe(stage);
 resize();fit();if(!S.objs.length){let k=-1;PT.list.forEach((t,i)=>{if(i!==PT.cur&&t.data)try{if(JSON.parse(t.data).objs.length)k=i}catch(e){}});if(k>=0)switchTab(k)}renderPal();setTool('select');renderSide();
 document.fonts&&document.fonts.ready.then(()=>req());
-renderTabs();const tourGo=()=>{try{if(!localStorage.getItem('faisceau.tour')){tour(0);return}}catch(e){}offerResume();linesReady.then(()=>setTimeout(()=>{const home=()=>{if(FLOW.home&&$('#modal').hidden&&!$('#tour'))homeDialog()};if(!S.objs.length&&$('#modal').hidden&&!$('#tour'))plankAsk(home);else if(!S.objs.length)home()},150));setTimeout(autoUpdate,1500)};(function w(){if(window.SPLASH_DONE||!$('#splash'))setTimeout(tourGo,500);else setTimeout(w,200)})();
+renderTabs();const tourGo=()=>{try{if(!localStorage.getItem('faisceau.tour')){tour(0);return}}catch(e){}offerResume();linesReady.then(()=>setTimeout(()=>{const home=()=>{if(FLOW.home&&$('#modal').hidden&&!$('#tour'))homeDialog()};if(!S.objs.length&&$('#modal').hidden&&!$('#tour'))plankAsk(home);else if(!S.objs.length)home()},150));setTimeout(autoUpdate,1500)};setTimeout(tourGo,500);
 }
 </script>
 </body>

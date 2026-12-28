@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 3.15.3
+
+- Faisceau s'ouvre directement sur le plateau, sans écran de démarrage.
+- Carte de ville : grande carte à glisser et à zoomer, trois styles tout prêts (Relief, Résine, Simple), l'essentiel à droite, le reste derrière « Tous les réglages ».
+- Carte de ville : la mer est reconnue d'après le trait de côte, îles comprises. Les grands plans d'eau en plusieurs morceaux sont bien refermés. La bordure est respectée aussi en forme rectangle.
+- Toutes les fenêtres s'adaptent à l'écran pour éviter la barre de défilement.
+
 ## 3.15.2
 
 - Fichiers LightBurn : les textes placés dans un groupe arrivent à leur vraie place.
