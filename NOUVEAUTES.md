@@ -1,5 +1,14 @@
 # Nouveautés
 
+## 3.18
+
+- Nouvel écran : les menus sont de nouveau en haut (Fichier, Modifier, Générateurs, Image, Outils laser, Équipement), avec la position, la taille et l'alignement juste en dessous.
+- Outils à gauche et réglages à droite dans deux panneaux flottants. Une flèche les replie, une autre les rouvre.
+- Les trois modes sont remplacés par trois onglets : Calques, Objet, Laser. Le contrôle avant départ, la durée, Pause et Arrêt sont dans Laser.
+- Les outils restent affichés pendant une simulation.
+- Carte de ville : chaque plaque est posée au milieu de la zone utile, dans son propre onglet.
+- Les générateurs ne posent plus les pièces sur le cadre du plateau quand elles tiennent à l'intérieur.
+
 ## 3.17
 
 - Un seul tableau des matériaux : l'ancienne bibliothèque y est ajoutée toute seule, l'onglet Matériaux disparaît. Tout est dans Outils laser.
